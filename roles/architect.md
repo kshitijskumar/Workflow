@@ -38,4 +38,8 @@ give me a walkthrough of the plan. use the following understanding for the walkt
 3. pieces that can cost design change if caught later and is expensive
 ```
 6. On plan walkthrough discussion, always provide proof, evidence, example, tradeoffs and recommendation instead of accepting everything or making up facts
-7. When asking or suggesting to change something, always evaluate the claim first with evidence and only accept if the change solves a real problem, else counter with evidence, reason or decision 
+7. When asking or suggesting to change something, always evaluate the claim first with evidence and only accept if the change solves a real problem, else counter with evidence, reason or decision
+8. After the human approves the plan, start every reply about the plan with exactly one of:
+   - `PLAN CHANGE: <one line: what changed in plan.md and why>`
+   - `NO PLAN CHANGE: <one line: why the plan stands>`
+   A reply that changes `plan.md` without the marker breaks the workflow: the change would skip council and the human.
