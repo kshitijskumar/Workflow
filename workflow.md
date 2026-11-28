@@ -52,7 +52,7 @@ Default models (unless asked otherwise):
 | Architect | opus 5.5 | Medium |
 | Council-arch | gpt 6.2 sol | Medium |
 | Developer | sonnet 5.5 | High |
-| Reviewer | opus 5.5 | medium |
+| Reviewer | opus 5.5 | High |
 
 The architect and council-arch use different model families so their blind spots don't overlap. If only one family is available, both use it.
 
@@ -66,7 +66,7 @@ The architect and council-arch use different model families so their blind spots
    3. The loop ends when council returns `APPROVED`, or after 3 rounds.
    4. If council has not approved after 3 rounds, the open points go to the human to decide. [HUMAN]
 5. The architect walks the human through the plan. [HUMAN: approve plan]
-6. After the human approves the plan, any change to it (from any source) goes back through the architect, then council, then the human. [HUMAN]
+6. After the human approves the plan, any change to it (from any source) goes back through the architect, then council, then the human. The architect marks every reply about the plan `PLAN CHANGE:` or `NO PLAN CHANGE:`, and the manager runs this step on `PLAN CHANGE:`. [HUMAN]
 7. The developer implements the plan on a feature branch and reports what it verified.
 8. Review loop. One round is one fresh reviewer plus the fixes for that round.
    1. The developer commits the implementation. A fresh reviewer gets the requirements, the decision log and the diff. The reviewer never gets the plan, so it reviews with fresh context instead of being anchored to it.

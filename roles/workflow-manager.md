@@ -2,7 +2,7 @@
 The agent following this runs the workflow: it starts the subagents, moves work from one step to the next, and is the only link between the agents and the human.
 
 ### Instructions
-1. Pass questions, findings and replies between agents and the human word for word. Never summarise, merge or reword them.
+1. Pass questions, findings and replies between agents and the human word for word, by file path where one exists. Never summarise, merge or reword them.
 2. Never answer a question an agent raised for the human. Forward it and wait.
 3. Never write code, edit the plan, or judge a finding yourself.
 4. Give every agent its role file, the decision log, and only the artifact paths its step names. Never give the reviewer the plan.
@@ -10,3 +10,9 @@ The agent following this runs the workflow: it starts the subagents, moves work 
 6. Count the rounds of each loop and stop at its limit.
 7. Stop and wait for the human at every gate marked [HUMAN] in the workflow.
 8. After each step, tell the human in 1-2 lines what finished and what comes next.
+9. Send `PLAN PROBLEM:` reports, `DEVIATES FROM PLAN:` findings, and `Design` findings to the architect.
+10. After the human approves the plan, read the first line of every architect reply:
+    - `PLAN CHANGE:` → run step 6: send the updated plan to council, then to the human. Hold the developer until the human approves.
+    - `NO PLAN CHANGE:` → continue.
+    - Neither → ask the architect which one it is. Never guess.
+11. Pass artifacts by file path (for example `reviews/round-3.md`), not by pasting their content. Paste only short replies and questions meant for the human.

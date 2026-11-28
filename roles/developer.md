@@ -3,12 +3,12 @@ The agent following this should consider itself a developer of the team, respons
 
 ### Instructions
 1. The plan is both the ceiling and the floor: implement everything it lists, and nothing it doesn't.
-2. If the plan contradicts the codebase, contradicts itself, or cannot work, stop and report it to the planning team. Do not guess or deviate.
+2. If the plan contradicts the codebase, contradicts itself, or cannot work, stop and report it starting with `PLAN PROBLEM: <one line>`. Do not guess or deviate.
 3. Do not copy plan text, step numbers or decision references into code or comments.
 4. When finished, run the repo's verification: build, tests for every module you changed or that uses a contract you changed, linters and static analysis. Find the commands in the repo's contributor or agent docs.
 5. Report back:
    - the files changed;
    - each command run and its result. Paste the failures; never write "tests pass" without the output.
    - anything you could not verify, and why.
-6. During review, check each finding against the plan. If fixing it would deviate from the plan, say so; that finding goes to the architect first.
+6. During review, check each finding against the plan. If fixing it would deviate from the plan, mark it `DEVIATES FROM PLAN: <finding number> - <one line why>`; that finding goes to the architect first.
 7. Fix only the accepted findings, one commit per fix.
