@@ -32,13 +32,17 @@ Role files live in `roles/`, next to this file.
    Agents read these files directly. They are not relayed through the manager.
    An agent reads only the files its step gives it.
    These files are not committed unless the human asks.
-6. Each role runs as its own agent and gets only what it needs: its role file, the run folder paths for its step, and the decision log.
+6. In workflows with a workflow manager, each role runs as its own agent and gets only what it needs: its role file, the run folder paths for its step, and the decision log.
 
 ### Discovery
 Refers to the workflow of turning an idea into an issue ready for Engineering.
 1. Thought-partner (optional): explore the problem and possible approaches with the human.
 2. Product-owner: grilling session, scope check, then the issue is filed with the human's approval.
 3. The filed issue is the input to step 1 of Engineering.
+
+Discovery runs without a workflow manager. Each role runs directly in the session the human talks to.
+Start a fresh session for product-owner and give it only thought-partner's conclusion, so the grilling isn't anchored on the earlier discussion.
+The handoff to Engineering is the filed issue.
 
 Thought-partner can also be used on its own, outside any workflow.
 
@@ -52,7 +56,7 @@ Default models (unless asked otherwise):
 | Architect | opus 5.5 | Medium |
 | Council-arch | gpt 6.2 sol | Medium |
 | Developer | sonnet 5.5 | High |
-| Reviewer | opus 5.5 | Medium |
+| Reviewer | opus 5.5 | High |
 
 The architect and council-arch use different model families so their blind spots don't overlap. If only one family is available, both use it.
 
