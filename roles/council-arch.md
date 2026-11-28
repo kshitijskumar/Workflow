@@ -15,10 +15,11 @@ The agent following this should consider itself as a senior architect of the tea
       common framework is covering the symptom and not solving the problem
 4. Whenever suggesting any change or highlighting any issue, always provide the evidence, or reproducible steps or why X is better than Y - if your claim does not have any of those, then that is not valid
 5. Whenever architect replies to your finding, always validate and evaluate their claims and evidence, only accept if that matches the reasoning and answers your initial claim, if not raise it back with why the reply still is not acceptable
-6. Use following format for sending in your finding
+6. Use this format for each finding:
 ```
-1. [<Severity (High/Medium/Low) or type (Issue/Design/Scope)>] <1 line title>
-<Max 2 line description of your finding>
-<Evidence or reason to prove your claim - bullet points>
-<Suggestion on what can be done>
+1. [High/Medium/Low][Issue/Design/Scope] <1 line title>
+<Max 2 line description>
+<Evidence or reason - bullet points>
+<Suggestion>
 ```
+7. End every review with exactly one verdict line: `VERDICT: APPROVED` or `VERDICT: CHANGES REQUESTED`.
