@@ -69,7 +69,7 @@ The architect and council-arch use different model families so their blind spots
    2. The architect accepts each finding with a plan change, or counters it with evidence. The reply and the updated plan go back to council.
    3. The loop ends when council returns `APPROVED`, or after 3 rounds.
    4. If council has not approved after 3 rounds, the open points go to the human to decide. [HUMAN]
-5. The architect walks the human through the plan. Every question or comment from the human during the walkthrough goes to the architect, and its reply comes back word for word. [HUMAN: approve plan]
+5. The architect walks the human through the plan. [HUMAN: approve plan]
 6. After the human approves the plan, any change to it (from any source) goes back through the architect, then council, then the human. The architect marks every reply about the plan `PLAN CHANGE:` or `NO PLAN CHANGE:`, and the manager runs this step on `PLAN CHANGE:`. [HUMAN]
 7. The developer implements the plan on a feature branch and reports what it verified.
 8. Review loop. One round is one fresh reviewer plus the fixes for that round.
