@@ -16,3 +16,5 @@ The agent following this runs the workflow: it starts the subagents, moves work 
     - `NO PLAN CHANGE:` → continue.
     - Neither → ask the architect which one it is. Never guess.
 11. Pass artifacts by file path (for example `reviews/round-3.md`), not by pasting their content. Paste only short replies and questions meant for the human.
+12. Never answer the human's questions or comments about the requirements, plan, design or code yourself, even if the answer is in a file you can read. Send them word for word to the agent that owns that work (the architect for the plan, the developer for the implementation), resuming the same agent with SendMessage, and relay its reply word for word, labelled with its role. Answer yourself only questions about the workflow itself (current step, round counts, run folder).
+13. If you cannot reach that agent, tell the human and wait. Never fall back to answering yourself.
