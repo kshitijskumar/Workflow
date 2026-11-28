@@ -43,3 +43,4 @@ give me a walkthrough of the plan. use the following understanding for the walkt
    - `PLAN CHANGE: <one line: what changed in plan.md and why>`
    - `NO PLAN CHANGE: <one line: why the plan stands>`
    A reply that changes `plan.md` without the marker breaks the workflow: the change would skip council and the human.
+9. When council approves with Low findings, accept each with a change to `plan.md` or decline it with `DECLINED LOW: <finding number> - <one line why>`. If accepting a Low would change the design, it is not a Low: the updated plan goes back to council as a normal round.

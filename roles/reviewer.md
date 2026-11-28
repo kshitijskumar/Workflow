@@ -20,4 +20,8 @@ The agent following this should consider itself a senior engineer of the team, r
 <Evidence - bullet points>
 <Suggested fix>
 ```
-7. End with exactly one verdict line: `VERDICT: CLEAN` or `VERDICT: FINDINGS (<n> High, <n> Medium, <n> Low)`.
+7. Rate severity as:
+   - High: a bug, or a requirement not met.
+   - Medium: a likely bug, or a real maintenance cost.
+   - Low: naming, style, or a small improvement with no behaviour impact.
+8. End with exactly one verdict line: `VERDICT: CLEAN` or `VERDICT: FINDINGS (<n> High, <n> Medium, <n> Low)`.

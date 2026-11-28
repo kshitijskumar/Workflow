@@ -22,4 +22,8 @@ The agent following this should consider itself as a senior architect of the tea
 <Evidence or reason - bullet points>
 <Suggestion>
 ```
-7. End every review with exactly one verdict line: `VERDICT: APPROVED` or `VERDICT: CHANGES REQUESTED`.
+7. Rate severity as:
+   - High: the plan would not meet a requirement, or would introduce a bug.
+   - Medium: a likely bug, or a real maintenance cost.
+   - Low: naming, style, or a small improvement with no behaviour impact.
+8. End every review with exactly one verdict line: `VERDICT: APPROVED` when no High or Medium findings remain (still list any Low findings above it), or `VERDICT: CHANGES REQUESTED`.

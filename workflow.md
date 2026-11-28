@@ -67,19 +67,19 @@ The architect and council-arch use different model families so their blind spots
 4. Plan review loop. One round is one council review plus the architect's reply.
    1. Council findings go to the architect word for word.
    2. The architect accepts each finding with a plan change, or counters it with evidence. The reply and the updated plan go back to council.
-   3. The loop ends when council returns `APPROVED`, or after 3 rounds.
+   3. The loop ends when council returns `APPROVED`, or after 3 rounds. Low findings in the approving review go to the architect to fix or decline, with no further council round.
    4. If council has not approved after 3 rounds, the open points go to the human to decide. [HUMAN]
-5. The architect walks the human through the plan. [HUMAN: approve plan]
+5. The architect walks the human through the plan, including the Low findings it fixed and declined. [HUMAN: approve plan]
 6. After the human approves the plan, any change to it (from any source) goes back through the architect, then council, then the human. The architect marks every reply about the plan `PLAN CHANGE:` or `NO PLAN CHANGE:`, and the manager runs this step on `PLAN CHANGE:`. [HUMAN]
 7. The developer implements the plan on a feature branch and reports what it verified.
 8. Review loop. One round is one fresh reviewer plus the fixes for that round.
    1. The developer commits the implementation. A fresh reviewer gets the requirements, the decision log and the diff. The reviewer never gets the plan, so it reviews with fresh context instead of being anchored to it.
    2. Findings go to the developer. Any finding tagged `Design`, or one the developer says would deviate from the plan, goes to the architect first. The architect decides fix or counter. If the fix changes the plan, step 6 applies.
    3. The developer fixes the accepted findings, one commit per fix.
-   4. The loop ends when a round has no High, Medium or Design findings. Remaining Low findings are listed to the human, not fixed automatically.
+   4. The loop ends when a round has no High, Medium or Design findings. The developer then fixes or declines that round's Low findings, with no further review round.
    5. After 5 rounds, stop and ask the human whether to run more. [HUMAN]
 9. Ship.
-   1. Show the human the branch, the commit list and the open Low findings. [HUMAN: approve push]
+   1. Show the human the branch, the commit list, and the Low findings fixed (with commits) and declined (with reasons). [HUMAN: approve push]
    2. Push and open a PR. The PR description comes from the requirements and the plan.
    3. Wait for CI. Failures go to the developer, and fixes get one review round.
    4. Agents never merge. Hand the PR to the human for peer review and merge. [HUMAN]
