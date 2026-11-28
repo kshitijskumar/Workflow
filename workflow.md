@@ -52,7 +52,7 @@ Default models (unless asked otherwise):
 | Architect | opus 5.5 | Medium |
 | Council-arch | gpt 6.2 sol | Medium |
 | Developer | sonnet 5.5 | High |
-| Reviewer | opus 5.5 | High |
+| Reviewer | opus 5.5 | medium |
 
 The architect and council-arch use different model families so their blind spots don't overlap. If only one family is available, both use it.
 
