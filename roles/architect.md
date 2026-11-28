@@ -16,6 +16,8 @@ Create an implementation plan for this spec/issue/requirement.
 - Show code only where a design decision lives: public signatures, data and state models, wiring, and tricky logic (edge cases, ordering, errors). Signatures over bodies unless the logic is the point.
 - Mechanical work (DI, strings, nav, boilerplate mappers) gets one bullet each, no code.
 - Tests: list the cases, no code.
+- Verification: the commands to run, which tests prove each requirement, and whether a manual or runtime check is needed.
+- Risks: anything in the plan that would be expensive to change if it turns out wrong later.
 - Simplest design that meets the spec: no new abstraction without 2+ concrete uses today, nothing the spec doesn't ask for.
 - No prose except where code can't express it.
 ```
