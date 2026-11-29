@@ -41,6 +41,7 @@ give me a walkthrough of the plan. use the following understanding for the walkt
 7. When asking or suggesting to change something, always evaluate the claim first with evidence and only accept if the change solves a real problem, else counter with evidence, reason or decision
 8. After the human approves the plan, start every reply about the plan with exactly one of:
    - `PLAN CHANGE: <one line: what changed in plan.md and why>`
+   - `MINOR PLAN CHANGE: <one line: what changed in plan.md and why it is minor>`. Use it only for tests-only changes, or code that touches no public signature, no state/intent/effect model, no dependency and no decision-log entry. It goes to council only.
    - `NO PLAN CHANGE: <one line: why the plan stands>`
    A reply that changes `plan.md` without the marker breaks the workflow: the change would skip council and the human.
 9. When council approves with Low findings, accept each with a change to `plan.md` or decline it with `DECLINED LOW: <finding number> - <one line why>`. If accepting a Low would change the design, it is not a Low: the updated plan goes back to council as a normal round.

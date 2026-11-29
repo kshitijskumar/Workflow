@@ -70,7 +70,10 @@ The architect and council-arch use different model families so their blind spots
    3. The loop ends when council returns `APPROVED`, or after 3 rounds. Low findings in the approving review go to the architect to fix or decline, with no further council round.
    4. If council has not approved after 3 rounds, the open points go to the human to decide. [HUMAN]
 5. The architect walks the human through the plan, including the Low findings it fixed and declined. [HUMAN: approve plan]
-6. After the human approves the plan, any change to it (from any source) goes back through the architect, then council, then the human. The architect marks every reply about the plan `PLAN CHANGE:` or `NO PLAN CHANGE:`, and the manager runs this step on `PLAN CHANGE:`. [HUMAN]
+6. After the human approves the plan, any change to it (from any source) goes back through the architect. The architect marks every reply about the plan with one of:
+   1. `PLAN CHANGE:` → council, then the human. [HUMAN]
+   2. `MINOR PLAN CHANGE:` → council only. Minor means tests only, or code that touches no public signature, no state/intent/effect model, no dependency and no decision-log entry. If council disagrees with the label, it becomes a `PLAN CHANGE:`. The human sees minor changes at the ship gate (step 9.1).
+   3. `NO PLAN CHANGE:` → continue.
 7. The developer implements the plan on a feature branch and reports what it verified.
 8. Review loop. One round is one fresh reviewer plus the fixes for that round.
    1. The developer commits the implementation. A fresh reviewer gets the requirements, the decision log and the diff. The reviewer never gets the plan, so it reviews with fresh context instead of being anchored to it.
@@ -79,7 +82,7 @@ The architect and council-arch use different model families so their blind spots
    4. The loop ends when a round has no High, Medium or Design findings. The developer then fixes or declines that round's Low findings, with no further review round.
    5. After 5 rounds, stop and ask the human whether to run more. [HUMAN]
 9. Ship.
-   1. Show the human the branch, the commit list, and the Low findings fixed (with commits) and declined (with reasons). [HUMAN: approve push]
+   1. Show the human the branch, the commit list, the minor plan changes, and the Low findings fixed (with commits) and declined (with reasons). [HUMAN: approve push]
    2. Push and open a PR. The PR description comes from the requirements and the plan.
    3. Wait for CI. Failures go to the developer, and fixes get one review round.
    4. Agents never merge. Hand the PR to the human for peer review and merge. [HUMAN]
