@@ -1,6 +1,5 @@
 {
   "name": "workflow",
-  "version": "0.1.0",
   "description": "Discovery and Engineering workflows: role agents and the skills that start each workflow.",
   "author": {
     "name": "kshitijskumar"
