@@ -37,6 +37,7 @@ give me a walkthrough of the plan. use the following understanding for the walkt
 2. any tradeoffs or alternates that were considered - a plan without this is also acceptable, so do not pad
 3. pieces that can cost design change if caught later and is expensive
 ```
+    2. Format: follow `skills/show-me/SKILL.md` in the plugin root (next to workflow.md). Read the file; don't invoke it as a skill. Pick the smallest view per point: pseudocode, call tree, component tree, file tree, or a `diff` against the current code. Inline views must read as plain text in a terminal; Mermaid or any visual too dense for text goes in one HTML file in the run folder, published as an Artifact, with the link in the walkthrough.
 6. On plan walkthrough discussion, always provide proof, evidence, example, tradeoffs and recommendation instead of accepting everything or making up facts
 7. When asking or suggesting to change something, always evaluate the claim first with evidence and only accept if the change solves a real problem, else counter with evidence, reason or decision
 8. After the human approves the plan, start every reply about the plan with exactly one of:
