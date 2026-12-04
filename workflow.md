@@ -28,6 +28,8 @@ Role files live in `roles/`, next to this file.
    - `plan.md`: the architect's current plan, overwritten in place on each revision
    - `decisions.md`: the decision log
    - `reviews/round-<n>.md`: the output of each review round
+   - `reviews/round-<n>-response.md`: the developer's disposition of each finding in that round
+   - `reviews/ledger.md`: every review finding and its current status, kept by the review manager
 
    Agents read these files directly. They are not relayed through the manager.
    An agent reads only the files its step gives it.
@@ -56,7 +58,8 @@ Default models (unless asked otherwise):
 | Architect | opus 5.5 | Medium |
 | Council-arch | gpt 6.2 sol | Medium |
 | Developer | sonnet 5.5 | Medium |
-| Reviewer | opus 5.5 | Medium |
+| Review manager | opus 5.5 | Medium |
+| Review axes and verifier | opus 5.5 | Medium |
 
 The architect and council-arch use different model families so their blind spots don't overlap. If only one family is available, both use it.
 
@@ -75,16 +78,17 @@ The architect and council-arch use different model families so their blind spots
    2. `MINOR PLAN CHANGE:` → council only. Minor means tests only, or code that touches no public signature, no state/intent/effect model, no dependency and no decision-log entry. If council disagrees with the label, it becomes a `PLAN CHANGE:`. The human sees minor changes at the ship gate (step 9.1).
    3. `NO PLAN CHANGE:` → continue.
 7. The developer implements the plan on a feature branch and reports what it verified.
-8. Review loop. One round is one fresh reviewer plus the fixes for that round.
-   1. The developer commits the implementation. A fresh reviewer gets the requirements, the decision log and the diff. The reviewer never gets the plan, so it reviews with fresh context instead of being anchored to it.
-   2. Findings go to the developer. Any finding tagged `Design`, or one the developer says would deviate from the plan, goes to the architect first. The architect decides fix or counter. If the fix changes the plan, step 6 applies.
-   3. The developer fixes the accepted findings, one commit per fix.
-   4. The loop ends when a round has no High, Medium or Design findings. The developer then fixes or declines that round's Low findings, with no further review round.
-   5. After 5 rounds, stop and ask the human whether to run more. [HUMAN]
+8. Review loop. One round is one Review-team round (see Review) plus the fixes for that round.
+   1. The developer commits the implementation. The review manager gets the requirements, the decision log, the branch and its base. It never gets the plan, so the review isn't anchored to it.
+   2. The review manager runs the round and returns `reviews/round-<n>.md` and a verdict line.
+   3. Findings go to the developer by ledger ID. Any finding tagged `Design`, or one the developer says would deviate from the plan, goes to the architect first. The architect decides fix or counter. If the fix changes the plan, step 6 applies.
+   4. The developer fixes the accepted findings, one commit per fix, and records each finding's outcome in `reviews/round-<n>-response.md`.
+   5. The loop ends at `VERDICT: CLEAN`: no open Blocker, Major or Design finding. The developer then fixes or declines the open Minor and Nit findings, with no further review round.
+   6. After 5 rounds, stop and ask the human whether to run more. [HUMAN]
 9. Ship.
-   1. Show the human the branch, the commit list, the minor plan changes, and the Low findings fixed (with commits) and declined (with reasons). [HUMAN: approve push]
+   1. Show the human the branch, the commit list, the minor plan changes, and the Minor and Nit review findings fixed (with commits) and declined (with reasons). [HUMAN: approve push]
    2. Push and open a PR. The PR description comes from the requirements and the plan.
-   3. Wait for CI. Failures go to the developer, and fixes get one review round.
+   3. Wait for CI. Failures go to the developer, and fixes get one Review-team round.
    4. Agents never merge. Hand the PR to the human for peer review and merge. [HUMAN]
 10. Every participant may read the decision log and append to it under the rules in Common instructions. Nobody edits an existing entry.
 
@@ -96,4 +100,26 @@ The architect and council-arch use different model families so their blind spots
    2. Council-arch
 3. Development
    1. Developer
-   2. Reviewer
+4. Review (see Review)
+   1. Review manager
+   2. Correctness, Spec and Standards reviewers, and the verifier
+
+### Review
+Refers to the workflow of reviewing a change in rounds until no Blocker, Major or Design finding is open. It runs inside Engineering (step 8) or on its own for any PR, branch or ref, including someone else's PR with only its description as the spec.
+
+The procedure is `skills/review/SKILL.md`. Standalone, start it with `/workflow:review <PR#|branch|ref>`.
+
+#### Team
+1. Review manager: follows the procedure, keeps the ledger, and reports one verdict per round. It stays the same agent for the whole run, like the architect. It never reviews code itself and never sees the plan.
+2. Correctness, Spec and Standards reviewers, and the verifier: fresh sub-agents the review manager starts every round. The axis reviewers never see the ledger.
+
+#### Steps for one round
+1. Pin the fixed point (round 1 only), build the review packet, and find the spec and standards.
+2. Record what happened since the last round in the ledger.
+3. Run the three axis reviewers in parallel, at most 10 findings each.
+4. One verifier checks every finding against the code, and confirms or reopens the fixes claimed since the last round.
+5. Match survivors against the ledger, give them IDs, write `reviews/round-<n>.md`, update `reviews/ledger.md`, and end with the verdict line.
+
+#### Where it runs
+- In Engineering: the workflow manager starts `workflow:review-manager` once and resumes it each round. The review folder is the run folder. Findings go to the developer and the architect by ID, through the workflow manager.
+- Standalone: the session that ran `/workflow:review` is the review manager and talks to the human directly. The review folder is `<review-runs-dir>/<slug>/`. A later `/workflow:review` on the same target continues from its ledger. Nothing is posted to the PR unless the human asks.

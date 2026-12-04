@@ -1,9 +1,11 @@
 ---
-name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) on three separate axes: Correctness (bugs, edge cases, security, missing tests), Spec (does the change do what the issue/spec asked, no more and no less?) and Standards (does it follow this repo's documented standards plus a code-smell baseline?). Each axis runs in its own fresh sub-agent, then every finding is checked against the real code before it is reported. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+name: review
+description: "Run the Review team as review manager: review a PR (yours or someone else's), a branch, or the changes since a fixed point, in rounds, on three separate axes: Correctness (bugs, edge cases, security, missing tests), Spec (does the change do what the issue/spec asked, no more and no less?) and Standards (does it follow this repo's documented standards plus a code-smell baseline?). Each axis runs in its own fresh sub-agent, every finding is checked against the real code, and a ledger tracks findings across rounds. Use when the human asks to review a PR, a branch, work-in-progress changes, or \"review since X\"."
 ---
 
-# Code review: three axes, then verified
+# Review: three axes, then verified
+
+You are the review manager. Read `roles/review-manager.md` in the plugin root (next to `workflow.md`; `${CLAUDE_PLUGIN_ROOT}` when invoked as a skill) and follow it together with this procedure. Inside an Engineering run the workflow manager starts you as `workflow:review-manager` and gives you the run folder. Standalone, the session that invoked this skill is the review manager.
 
 | Axis | Question | Typical failure it catches |
 |---|---|---|
@@ -20,6 +22,17 @@ If the user names a subset ("just check the spec", "standards only"), run only t
 ## 1. Pin the fixed point and build the review packet
 
 The fixed point is whatever the user said: a SHA, branch, tag, `main`, `HEAD~5`. If they gave none, use the PR base or `origin/<default-branch>` when it's obvious, and say which. Otherwise ask.
+
+If the target is a PR, check it out in its own worktree so the human's working copy is untouched. This works for PRs from forks too:
+
+```bash
+gh pr view <n> --json number,title,url,baseRefName,headRefName,author
+git fetch origin <baseRefName>
+git fetch origin pull/<n>/head
+git worktree add --detach <review-folder>/worktree FETCH_HEAD
+```
+
+Run everything below inside that worktree, with `origin/<baseRefName>` as the fixed point. On later rounds, run `git fetch origin pull/<n>/head` and `git -C <review-folder>/worktree checkout --detach FETCH_HEAD` before the commands below. Remove the worktree (`git worktree remove`) when the human says the review is done.
 
 Run these and **stop here on failure**. A bad ref or empty diff must not reach the sub-agents.
 
@@ -44,11 +57,12 @@ Exclude generated and vendored files (lockfiles, `dist/`, snapshots, migrations 
 
 Try these in order and stop at the first hit:
 
-1. A path, URL, or issue number the user gave.
-2. Issue references in commit messages or the branch name (`#123`, `Closes #45`, `PROJ-88`, GitLab `!67`). Fetch them with whatever the repo uses (`gh issue view`, `glab issue view`, a tracker MCP), including comments, because acceptance criteria often live there.
-3. The PR description (`gh pr view --json body`).
-4. A file under `docs/`, `specs/`, `rfcs/`, or `.scratch/` matching the branch or feature name.
-5. Ask the user. If they say there is none, **skip the Spec axis** and say so in the report. Correctness still runs, using commit messages as weak intent.
+1. The spec files your brief gives. In Engineering these are `requirements.md` and `decisions.md`. A decision-log entry counts as spec, so a deviation it records is not scope creep. Never read or ask for `plan.md`.
+2. A path, URL, or issue number the user gave.
+3. For a PR: the issues it closes (`gh pr view <n> --json closingIssuesReferences`) and issue references in commit messages or the branch name (`#123`, `Closes #45`, `PROJ-88`, GitLab `!67`). Fetch them with whatever the repo uses (`gh issue view`, `glab issue view`, a tracker MCP), including comments, because acceptance criteria often live there. Add the PR description (`gh pr view <n> --json body`) to whatever you find.
+4. The PR description alone. If it is all you have, still run the Spec axis, and mark the spec as `PR description only (weak)` in the report header so a thin spec never looks like a pass.
+5. A file under `docs/`, `specs/`, `rfcs/`, or `.scratch/` matching the branch or feature name.
+6. Ask the user. If they say there is none, **skip the Spec axis** and say so in the report. Correctness still runs, using commit messages as weak intent.
 
 ## 3. Find the standards
 
@@ -93,6 +107,7 @@ One sub-agent per axis, no sharding: each reviewer sees the whole change, so pro
 >   - a one-sentence claim
 >   - the **evidence**: the quoted code, plus the rule, spec line, or concrete failing input
 >   - a fix in one or two lines
+> - Tag a finding `Design` when fixing it would change the approach or structure, not just a few lines.
 > - If you can't name concrete evidence, it is not a finding. Leave it out.
 > - Skip anything a linter, formatter, or type checker in this repo already enforces.
 > - Review every changed file **before** choosing what to report. Then report at most **10 findings, the most severe first**.
@@ -159,19 +174,29 @@ The verifier's brief:
 >
 > You may lower a severity. Raise one only with new evidence. Merge exact duplicates **within** an axis. Do not move findings between axes and do not rank across axes.
 
+From round 2 on, also send the verifier every ledger finding marked as fixed since the last round, with its fix commit. Its brief for those:
+
+> For each, open the code at the current head and decide **FIXED** (the defect is gone and the fix introduces no new one) or **REOPENED** (it is still there; say where).
+
 Drop REJECTED findings. Report how many were dropped, so the user can see the noise rate.
+
+Then match the survivors against the ledger (step 7). Drop a finding that repeats one marked `declined` or `countered`, unless the verifier shows the code still has the defect the reason didn't address. Give every remaining finding a new ledger ID.
 
 ## 6. Report
 
-Use this exact shape:
+Write the report to `reviews/round-<n>.md` in the review folder, in this exact shape:
 
 ```markdown
-# Review: <branch> since <fp> (<merge-base short SHA>)
-<N files, +A/−D lines> · Round <n> · Spec: <source | none> · Standards: <files | baseline only>
+# Review: <branch | PR #n> since <fp> (<merge-base short SHA>)
+<N files, +A/−D lines> · Round <n> · Spec: <source | PR description only (weak) | none> · Standards: <files | baseline only>
+
+## Ledger since last round
+Fixed: R1-C1, R1-S3 · Reopened: R1-C2 · Declined: R1-T4 · Still open: …   (omit in round 1)
 
 ## Correctness
 ### Blocker
-- `src/auth/session.ts:88`: Expired tokens pass validation: `exp` is compared in ms against a value in s. Input: token with exp = now+1s. **Fix:** multiply `exp` by 1000. [CONFIRMED]
+- **R2-C1** `src/auth/session.ts:88`: Expired tokens pass validation: `exp` is compared in ms against a value in s. Input: token with exp = now+1s. **Fix:** multiply `exp` by 1000. [CONFIRMED]
+- **R2-C2** [Design] …
 ### Major
 …
 
@@ -188,6 +213,7 @@ Use this exact shape:
 ---
 **Summary:** Correctness: <n> (worst: <one line>) · Spec: <n> (worst: …) · Standards: <n> (worst: …) · <k> findings dropped in verification.
 **Verdict per axis:** Correctness ✅/⚠️/❌ · Spec ✅/⚠️/❌/skipped · Standards ✅/⚠️/❌
+VERDICT: CLEAN | VERDICT: FINDINGS (<n> Blocker, <n> Major, <n> Minor, <n> Nit; <n> Design)
 ```
 
 Report rules:
@@ -196,9 +222,32 @@ Report rules:
 - Mark PLAUSIBLE findings and state what would confirm them.
 - The verdict mapping is: ❌ for any Blocker, ⚠️ for any Major, ✅ otherwise.
 - Never pick one winner across axes, and never write an overall score. The reader decides which axis matters for this merge.
-- **Stop condition for the rounds:** the change is ready to approve when no axis is ❌ or ⚠️ and the reviewers found no Blocker or Major. Minors and Nits never block approval.
-- On a re-run, keep the same fixed point. Don't re-raise a finding the author rejected with a reason in a commit message or PR reply, unless the code still shows the defect.
+- **Stop condition for the rounds:** the change is ready to approve when no Blocker, Major or `Design` finding is open in the ledger. That is `VERDICT: CLEAN`. Minors and Nits never block approval. The counts in the verdict line are the ledger's open findings (`open` or `reopened`) across all rounds, after this round's verification.
+- On a re-run, keep the same fixed point.
 - Do not apply fixes. If the user wants fixes, they'll ask, and the finding list is the work order.
+- Never post to the PR unless the human asks. When asked, post each finding as an inline comment that starts with its ledger ID.
+
+## 7. Ledger
+
+`reviews/ledger.md` in the review folder carries findings across rounds. Only the review manager writes it. Update it after every round, and at the start of a round with what happened since the last one.
+
+```markdown
+## Review ledger: <branch | PR #n> since <fp> (<merge-base sha>)
+Spec: <source> · Standards: <files | baseline only>
+
+| ID | Axis | Sev | Design | path:line | Title | Raised | Status | Closed | Note |
+|---|---|---|---|---|---|---|---|---|---|
+| R1-C1 | Correctness | Major | | src/a.kt:42 | Null id crashes save | r1 | fixed | r2 | 3f2a1c9, verified |
+| R1-S2 | Spec | Minor | | ui/B.kt:10 | Unasked sort toggle | r1 | declined | r1 | Decision #4 |
+| R2-T1 | Standards | Major | yes | data/Repo.kt:7 | Repo bypasses UseCase layer | r2 | open | | Sent to architect |
+```
+
+- **IDs** are `R<round>-<C|S|T><n>` (Correctness, Spec, Standards) and never change. Everyone refers to findings by ID.
+- **Status** is one of `open`, `fix claimed` (commit), `fixed` (verified by the verifier), `reopened`, `declined` (reason), `countered` (decision-log entry). Verifier-rejected findings never enter the ledger; the round report only counts them.
+- **Where dispositions come from:**
+  - In Engineering, from `reviews/round-<n>-response.md`: lines `FIXED: <ID> - <sha>`, `DECLINED: <ID> - <why>`, `DEVIATES FROM PLAN: <ID> - <why>`, and the architect's decisions on those.
+  - Standalone, from new commits on the branch or PR and from the author's replies in PR review threads (`gh api repos/{owner}/{repo}/pulls/<n>/comments`). A reply that rejects a finding with a reason marks it `declined`.
+- The table is current state. History lives in the round reports, which are never overwritten.
 
 ## Why three axes, and why verify
 
