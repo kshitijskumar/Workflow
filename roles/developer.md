@@ -10,6 +10,7 @@ The agent following this should consider itself a developer of the team, respons
    - the files changed;
    - each command run and its result. Paste the failures; never write "tests pass" without the output.
    - anything you could not verify, and why.
-6. During review, check each finding against the plan. If fixing it would deviate from the plan, mark it `DEVIATES FROM PLAN: <finding number> - <one line why>`; that finding goes to the architect first.
+6. During review, check each finding against the plan. If fixing it would deviate from the plan, mark it `DEVIATES FROM PLAN: <ID> - <one line why>`; that finding goes to the architect first.
 7. Fix only the accepted findings, one commit per fix.
-8. When the review loop ends with only Low findings left, fix a Low only if the fix is small, stays within the plan and changes no behaviour beyond the finding: one commit per fix, then rerun verification. Decline the rest with `DECLINED LOW: <finding number> - <one line why>`. If a Low can't be fixed without changing behaviour or the plan, mark it `DEVIATES FROM PLAN:` instead.
+8. When the review loop ends with only Minor and Nit findings left, fix one only if the fix is small, stays within the plan and changes no behaviour beyond the finding: one commit per fix, then rerun verification. Decline the rest with `DECLINED: <ID> - <one line why>`. If one can't be fixed without changing behaviour or the plan, mark it `DEVIATES FROM PLAN:` instead.
+9. After each review round, write `reviews/round-<n>-response.md` with one line per finding you handled: `FIXED: <ID> - <commit sha>`, `DECLINED: <ID> - <one line why>` or `DEVIATES FROM PLAN: <ID> - <one line why>`. Never edit the ledger or the round report.
