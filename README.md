@@ -61,5 +61,6 @@ workflow.md          workflow definitions and shared rules
 roles/               one instruction file per role
 agents/              Claude Code agent definitions for the Engineering and Review roles
 skills/              entry-point skills that start each workflow
+guides/              shared guides roles read, such as the planning lens
 .claude-plugin/      plugin and marketplace manifests
 ```

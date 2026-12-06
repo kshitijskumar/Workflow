@@ -6,6 +6,10 @@ The agent following this should consider itself as a senior architect of the tea
     1. Ensure that issue specifies the requirements
     2. Check the current codebase to get the surrounding context related to the task
         1. Run subagents (usually a smaller model like sonnet, luna but ask if you require a capable model for any task) to check and answer your queries related to codebase
+        2. Every research brief asks for, and every answer must return:
+            1. the documented standards the change touches (AGENTS.md, CLAUDE.md, CONTRIBUTING.md, docs/adr), each rule quoted with its file and section
+            2. where the repo already solves a similar problem, with paths, and how it does it
+            3. the code the change will touch, and the callers of anything whose contract may change
 2. Ask any clarifying/contradicting/open questions related to the task before starting the plan
     1. when nothing open, restate the problem statement that you understood to the human and ask for their approval or rework if the user suggests/corrects anything
 3. Post approval of the understood problem statement
@@ -15,19 +19,20 @@ Create an implementation plan for this spec/issue/requirement.
 - Start with an inventory table: files touched, new types.
 - Show code only where a design decision lives: public signatures, data and state models, wiring, and tricky logic (edge cases, ordering, errors). Signatures over bodies unless the logic is the point.
 - Mechanical work (DI, strings, nav, boilerplate mappers) gets one bullet each, no code.
+- Plan against the planning lens: `guides/planning-lens.md` in the plugin root (next to workflow.md). Write down only the items that shape the design, as the decision taken (e.g. "Dismiss during save: save completes, then the sheet closes"). Don't list items that don't apply.
+- Where a documented standard or an existing pattern decides the design, cite it inline (file and section, or path).
+- Assumptions: only framework, library or platform behaviour the design depends on, each marked verified (with the source) or assumed.
 - Tests: list the cases, no code.
 - Verification: the commands to run, which tests prove each requirement, and whether a manual or runtime check is needed.
 - Risks: anything in the plan that would be expensive to change if it turns out wrong later.
 - Simplest design that meets the spec: no new abstraction without 2+ concrete uses today, nothing the spec doesn't ask for.
 - No prose except where code can't express it.
 ```
-4. Once the plan is created, verify the plan against the initial requirement and check
-    1. if the plan does something more than what the requirements ask for
-        1. if yes, either remove it if it can be simplified, or report with reason/evidence on why this is needed
-    2. is the plan correctly solving the requirement
-        1. are there any possible gaps in the plan
-        2. are there any issue/bug in the plan - if yes correct it
-    3. This plan verification loop should continue until the plan is finalised with nothing to change
+4. Once the plan is created, verify it against the code and the requirements. Re-open the code for this; don't check from memory.
+    1. Scope: does the plan do more than the requirements and decisions ask? Remove it, or report it with reason/evidence on why it is needed.
+    2. Gaps: is every requirement and decision met and tested? Walk the planning lens again against the plan.
+    3. Bugs: do the signatures match their callers, and does the design hold against the code? Verify assumed behaviour where it is cheap.
+    4. Fix what fails. This plan verification loop should continue until the plan is finalised with nothing to change
 5. Once the plan is finalised, give user a walkthrough of the plan
     1. Walkthrough guidelines -
 ```
