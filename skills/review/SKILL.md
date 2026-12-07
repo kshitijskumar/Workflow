@@ -146,10 +146,9 @@ Give it the packet, the rules, the spec contents or path, and this brief:
 >
 > - **(a)** requirements missing or partial;
 > - **(b)** behaviour the spec didn't ask for (scope creep);
-> - **(c)** requirements that look implemented but are implemented wrongly;
-> - **(d)** requirements with no test that would fail if they broke.
+> - **(c)** requirements that look implemented but are implemented wrongly.
 >
-> Quote the spec line for each finding. End with a coverage table: `requirement → done / partial / missing / untested`.
+> Don't report missing or weak tests; the Correctness axis covers them. Quote the spec line for each finding. End with a coverage table: `requirement → done / partial / missing`.
 
 ### Standards sub-agent
 
