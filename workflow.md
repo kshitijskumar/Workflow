@@ -5,14 +5,7 @@ The steps are a minimum: an agent may do more if that solves the problem better.
 The human may not name a step, or may name it loosely. If a step clearly fits the request, use it.
 
 ### Hosts
-The workflows run in Claude Code (Claude models) or in the Antigravity CLI, `agy` (Gemini models). The steps and roles are the same in both. Only these mechanics differ:
-
-| | Claude Code | Antigravity |
-|---|---|---|
-| Plugin root | `${CLAUDE_PLUGIN_ROOT}` | `~/.gemini/config/plugins/workflow/` (two folders up from a skill's folder) |
-| Start a role agent | Agent tool with `workflow:<role>` | `invoke_subagent`, with the body of `agents/<role>.md` as the start of its prompt |
-| Message a kept agent | `SendMessage` | `send_message` to its conversation ID |
-| HTML for the human | publish it as a claude.ai Artifact and give the link | save it in the run folder and give the path |
+A host is the tool the workflows run in, such as Claude Code or Antigravity. Each host has a folder `hosts/<host>/`, next to this file, with a `host.md` that says how to start and message role agents, which model each role uses, and how to share HTML with the human. Read the `host.md` for the tool you are running in. Nothing outside `hosts/` depends on a particular host.
 
 ### Roles
 Role files live in `roles/`, next to this file.
@@ -61,19 +54,17 @@ Thought-partner can also be used on its own, outside any workflow.
 ### Engineering
 Refers to the workflow of picking an issue to getting the PR merged.
 
-Default models (unless asked otherwise):
-| Role | Model | Effort |
+Model tiers (unless asked otherwise). The host's `host.md` maps each tier to a model.
+| Role | Tier | Effort |
 |---|---|---|
 | Workflow manager | the session's model | - |
-| Architect | opus 5.5 | Medium |
-| Council-arch | gpt 6.2 sol | Medium |
-| Developer | sonnet 5.5 | Medium |
-| Review manager | opus 5.5 | Medium |
-| Review axes and verifier | opus 5.5 | Medium |
+| Architect | most capable | Medium |
+| Council-arch | most capable, from a different model family than the architect | Medium |
+| Developer | mid-tier | Medium |
+| Review manager | most capable | Medium |
+| Review axes and verifier | most capable | Medium |
 
 The architect and council-arch use different model families so their blind spots don't overlap. If only one family is available, both use it.
-
-In Antigravity every role runs on the session's model, because a subagent can't be pinned to a model there. Start the session with `agy --model gemini-4-neon-medium` (or the effort the human wants).
 
 #### Steps
 1. The architect gets the requirements. Any question, concern or confirmation request it raises goes to the human. [HUMAN]

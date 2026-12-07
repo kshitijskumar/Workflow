@@ -1,6 +1,6 @@
 # workflow
 
-A Claude Code and Antigravity plugin that takes work from a rough idea to a merged pull request through a fixed sequence of role-based AI agents, with the human approving every decision that matters.
+A plugin that takes work from a rough idea to a merged pull request through a fixed sequence of role-based AI agents, with the human approving every decision that matters.
 
 ## What it is
 
@@ -18,21 +18,10 @@ Each role gets only the files its step needs. Decisions not covered by the requi
 
 ## How to use it
 
-Install the plugin in Claude Code:
+Install the plugin in the tool you use. Each supported tool (a *host*) has its own instructions in `hosts/<host>/host.md`:
 
-```
-/plugin marketplace add kshitijskumar/workflow
-/plugin install workflow@workflow
-```
-
-Or in the Antigravity CLI, to run everything on Gemini:
-
-```
-agy plugin install https://github.com/kshitijskumar/Workflow
-agy --model gemini-4-neon-medium
-```
-
-Every role then runs on the session's model, because Antigravity can't pin a subagent to a model. See "Hosts" in [workflow.md](workflow.md) for the other differences.
+- Claude Code: [hosts/claude-code/host.md](hosts/claude-code/host.md)
+- Antigravity (Gemini): [hosts/antigravity/host.md](hosts/antigravity/host.md)
 
 Then start a workflow from a session:
 
@@ -61,15 +50,15 @@ The product-owner role needs the `grilling` and `to-spec` skills installed. It w
 
 **Run artifacts** live in a run folder you choose (`requirements.md`, `plan.md`, `decisions.md`, `reviews/round-<n>.md`, `reviews/ledger.md`). They aren't committed unless you ask.
 
-**Default models:** in Claude Code, Opus for architect and the Review team, Sonnet for developer, a GPT model for council-arch (falling back to Claude if unavailable). You can override them per run. In Antigravity, every role uses the session's Gemini model.
+**Default models:** the most capable model for architect, council-arch and the Review team, a mid-tier model for developer, with council-arch on a different model family where the host has one. Each host's `host.md` names the models. You can override them per run.
 
 ## Repo layout
 
 ```
 workflow.md          workflow definitions and shared rules
 roles/               one instruction file per role
-agents/              agent definitions for the Engineering and Review roles (Antigravity uses their body as the role brief)
 skills/              entry-point skills that start each workflow
+hosts/               one folder per tool the workflows run in (Claude Code, Antigravity): install, agents, models
 guides/              shared guides roles read, such as the planning lens
 .claude-plugin/      Claude Code plugin and marketplace manifests
 .antigravity-plugin/ Antigravity plugin manifest
