@@ -1,6 +1,6 @@
 # workflow
 
-A Claude Code plugin that takes work from a rough idea to a merged pull request through a fixed sequence of role-based AI agents, with the human approving every decision that matters.
+A plugin that takes work from a rough idea to a merged pull request through a fixed sequence of role-based AI agents, with the human approving every decision that matters.
 
 ## What it is
 
@@ -18,12 +18,10 @@ Each role gets only the files its step needs. Decisions not covered by the requi
 
 ## How to use it
 
-Install the plugin in Claude Code:
+Install the plugin in the tool you use. Each supported tool (a *host*) has its own instructions in `hosts/<host>/host.md`:
 
-```
-/plugin marketplace add kshitijskumar/workflow
-/plugin install workflow@workflow
-```
+- Claude Code: [hosts/claude-code/host.md](hosts/claude-code/host.md)
+- Antigravity (Gemini): [hosts/antigravity/host.md](hosts/antigravity/host.md)
 
 Then start a workflow from a session:
 
@@ -52,15 +50,16 @@ The product-owner role needs the `grilling` and `to-spec` skills installed. It w
 
 **Run artifacts** live in a run folder you choose (`requirements.md`, `plan.md`, `decisions.md`, `reviews/round-<n>.md`, `reviews/ledger.md`). They aren't committed unless you ask.
 
-**Default models:** Opus for architect and the Review team, Sonnet for developer, a GPT model for council-arch (falling back to Claude if unavailable). You can override them per run.
+**Default models:** the most capable model for architect, council-arch and the Review team, a mid-tier model for developer, with council-arch on a different model family where the host has one. Each host's `host.md` names the models. You can override them per run.
 
 ## Repo layout
 
 ```
 workflow.md          workflow definitions and shared rules
 roles/               one instruction file per role
-agents/              Claude Code agent definitions for the Engineering and Review roles
 skills/              entry-point skills that start each workflow
+hosts/               one folder per tool the workflows run in (Claude Code, Antigravity): install, agents, models
 guides/              shared guides roles read, such as the planning lens
-.claude-plugin/      plugin and marketplace manifests
+.claude-plugin/      Claude Code plugin and marketplace manifests
+.antigravity-plugin/ Antigravity plugin manifest
 ```

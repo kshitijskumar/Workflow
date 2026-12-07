@@ -4,6 +4,9 @@ When asked to use a workflow, follow its steps unless the human explicitly asks 
 The steps are a minimum: an agent may do more if that solves the problem better.
 The human may not name a step, or may name it loosely. If a step clearly fits the request, use it.
 
+### Hosts
+A host is the tool the workflows run in, such as Claude Code or Antigravity. Each host has a folder `hosts/<host>/`, next to this file, with a `host.md` that says how to start and message role agents, which model each role uses, and how to share HTML with the human. Read the `host.md` for the tool you are running in. Nothing outside `hosts/` depends on a particular host.
+
 ### Roles
 Role files live in `roles/`, next to this file.
 
@@ -51,15 +54,15 @@ Thought-partner can also be used on its own, outside any workflow.
 ### Engineering
 Refers to the workflow of picking an issue to getting the PR merged.
 
-Default models (unless asked otherwise):
-| Role | Model | Effort |
+Model tiers (unless asked otherwise). The host's `host.md` maps each tier to a model.
+| Role | Tier | Effort |
 |---|---|---|
 | Workflow manager | the session's model | - |
-| Architect | opus 5.5 | Medium |
-| Council-arch | gpt 6.2 sol | Medium |
-| Developer | sonnet 5.5 | Medium |
-| Review manager | opus 5.5 | Medium |
-| Review axes and verifier | opus 5.5 | Medium |
+| Architect | most capable | Medium |
+| Council-arch | most capable, from a different model family than the architect | Medium |
+| Developer | mid-tier | Medium |
+| Review manager | most capable | Medium |
+| Review axes and verifier | most capable | Medium |
 
 The architect and council-arch use different model families so their blind spots don't overlap. If only one family is available, both use it.
 
@@ -121,5 +124,5 @@ The procedure is `skills/review/SKILL.md`. Standalone, start it with `/workflow:
 5. Match survivors against the ledger, give them IDs, write `reviews/round-<n>.md`, update `reviews/ledger.md`, and end with the verdict line.
 
 #### Where it runs
-- In Engineering: the workflow manager starts `workflow:review-manager` once and resumes it each round. The review folder is the run folder. Findings go to the developer and the architect by ID, through the workflow manager.
+- In Engineering: the workflow manager starts the review manager once and resumes it each round. The review folder is the run folder. Findings go to the developer and the architect by ID, through the workflow manager.
 - Standalone: the session that ran `/workflow:review` is the review manager and talks to the human directly. The review folder is `<review-runs-dir>/<slug>/`. A later `/workflow:review` on the same target continues from its ledger. Nothing is posted to the PR unless the human asks.

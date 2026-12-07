@@ -3,7 +3,7 @@ name: show-me
 description: Help the user understand the current topic visually with concise diagrams, code-shape sketches, and focused HTML artifacts.
 ---
 
-<!-- Adapted from https://github.com/humanlayer/skills/tree/main/plugins/show-me/skills/show-me (MIT License, Copyright (c) 2026 HumanLayer). Changes: model invocation allowed; HTML is published as an Artifact instead of opened locally; terminal-readable views preferred inline. -->
+<!-- Adapted from https://github.com/humanlayer/skills/tree/main/plugins/show-me/skills/show-me (MIT License, Copyright (c) 2026 HumanLayer). Changes: model invocation allowed; HTML is shared the way the host says instead of opened locally; terminal-readable views preferred inline. -->
 
 Help the user understand the current topic of conversation visually. Skip the preamble and keep prose brief. Pick the smallest view that makes the key point clear.
 
@@ -116,7 +116,7 @@ function expandSkill(command: string): string {
 }
 ```
 
-- For a visual UI, layout, state comparison, or concept too dense for Mermaid, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile. Save it in the run folder when there is one, publish it as a claude.ai Artifact, and give the user the link. The machine is headless, so a local `open` shows nothing.
+- For a visual UI, layout, state comparison, or concept too dense for Mermaid, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile. Save it in the run folder when there is one, and share it the way the host's `host.md` says (`hosts/` in the plugin root). The machine may be headless, so a local `open` can show nothing.
 
 ### guidance
 
