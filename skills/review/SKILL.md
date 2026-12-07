@@ -5,7 +5,7 @@ description: "Run the Review team as review manager: review a PR (yours or someo
 
 # Review: three axes, then verified
 
-You are the review manager. Read `roles/review-manager.md` in the plugin root (next to `workflow.md`; `${CLAUDE_PLUGIN_ROOT}` when invoked as a skill) and follow it together with this procedure. Inside an Engineering run the workflow manager starts you as `workflow:review-manager` and gives you the run folder. Standalone, the session that invoked this skill is the review manager.
+You are the review manager. Read `roles/review-manager.md` in the plugin root (next to `workflow.md`; `${CLAUDE_PLUGIN_ROOT}` when invoked as a skill in Claude Code, two folders up from this skill's folder in Antigravity) and follow it together with this procedure. Inside an Engineering run the workflow manager starts you as the review manager and gives you the run folder. Standalone, the session that invoked this skill is the review manager.
 
 | Axis | Question | Typical failure it catches |
 |---|---|---|

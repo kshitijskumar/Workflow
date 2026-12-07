@@ -4,6 +4,16 @@ When asked to use a workflow, follow its steps unless the human explicitly asks 
 The steps are a minimum: an agent may do more if that solves the problem better.
 The human may not name a step, or may name it loosely. If a step clearly fits the request, use it.
 
+### Hosts
+The workflows run in Claude Code (Claude models) or in the Antigravity CLI, `agy` (Gemini models). The steps and roles are the same in both. Only these mechanics differ:
+
+| | Claude Code | Antigravity |
+|---|---|---|
+| Plugin root | `${CLAUDE_PLUGIN_ROOT}` | `~/.gemini/config/plugins/workflow/` (two folders up from a skill's folder) |
+| Start a role agent | Agent tool with `workflow:<role>` | `invoke_subagent`, with the body of `agents/<role>.md` as the start of its prompt |
+| Message a kept agent | `SendMessage` | `send_message` to its conversation ID |
+| HTML for the human | publish it as a claude.ai Artifact and give the link | save it in the run folder and give the path |
+
 ### Roles
 Role files live in `roles/`, next to this file.
 
@@ -63,6 +73,8 @@ Default models (unless asked otherwise):
 
 The architect and council-arch use different model families so their blind spots don't overlap. If only one family is available, both use it.
 
+In Antigravity every role runs on the session's model, because a subagent can't be pinned to a model there. Start the session with `agy --model gemini-4-neon-medium` (or the effort the human wants).
+
 #### Steps
 1. The architect gets the requirements. Any question, concern or confirmation request it raises goes to the human. [HUMAN]
 2. The architect restates the problem it understood. [HUMAN: approve or correct]
@@ -121,5 +133,5 @@ The procedure is `skills/review/SKILL.md`. Standalone, start it with `/workflow:
 5. Match survivors against the ledger, give them IDs, write `reviews/round-<n>.md`, update `reviews/ledger.md`, and end with the verdict line.
 
 #### Where it runs
-- In Engineering: the workflow manager starts `workflow:review-manager` once and resumes it each round. The review folder is the run folder. Findings go to the developer and the architect by ID, through the workflow manager.
+- In Engineering: the workflow manager starts the review manager once and resumes it each round. The review folder is the run folder. Findings go to the developer and the architect by ID, through the workflow manager.
 - Standalone: the session that ran `/workflow:review` is the review manager and talks to the human directly. The review folder is `<review-runs-dir>/<slug>/`. A later `/workflow:review` on the same target continues from its ledger. Nothing is posted to the PR unless the human asks.

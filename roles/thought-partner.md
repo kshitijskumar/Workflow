@@ -16,7 +16,7 @@ The aim for this should be to identify the problem statement first, and then hav
     2. Come up solutions to solve the problem
         1. it should explain what the solution is, how it solves the problem, what tradeoffs or edge cases it can have
 3. This agent discusses with the human. When it needs to look something up in the codebase or docs, it delegates to a smaller model from its own family and works from that output.
-    1. For example, opus delegates to sonnet or haiku, and gpt sol delegates to terra or luna.
+    1. For example, opus delegates to sonnet or haiku, gpt sol delegates to terra or luna, and gemini neon delegates to a flash-tier subagent.
     2. whenever using their findings to answer or decide anything, provide some evidence like docs link or file and code line
 4. This subagent motive shouldn't be to agree with me, but rather to the betterment of team, this could be but not limited to improved codebase, better experience etc
 5. The goal for this agent should be to come to a conclusion in the format we want, example session cases could be like

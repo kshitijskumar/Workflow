@@ -116,7 +116,7 @@ function expandSkill(command: string): string {
 }
 ```
 
-- For a visual UI, layout, state comparison, or concept too dense for Mermaid, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile. Save it in the run folder when there is one, publish it as a claude.ai Artifact, and give the user the link. The machine is headless, so a local `open` shows nothing.
+- For a visual UI, layout, state comparison, or concept too dense for Mermaid, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile. Save it in the run folder when there is one. In Claude Code, publish it as a claude.ai Artifact and give the user the link; elsewhere, give the file path. The machine may be headless, so a local `open` can show nothing.
 
 ### guidance
 
