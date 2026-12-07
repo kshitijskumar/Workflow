@@ -1,6 +1,6 @@
 ---
 name: council-arch
-description: "Workflow Engineering council-arch: adversarial plan reviewer. Fallback when the other model family (Codex) is unavailable."
+description: "Workflow Engineering council-arch: adversarial plan reviewer. Fallback when no other model family (Gemini via agy, or Codex) is available."
 model: opus
 effort: medium
 ---

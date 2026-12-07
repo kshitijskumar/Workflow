@@ -37,6 +37,8 @@ Then start a workflow from a session:
 
 The product-owner role needs the `grilling` and `to-spec` skills installed. It will not fetch them for you.
 
+To run council-arch on Gemini 4 Neon, install the Antigravity CLI (`agy`), sign in once by running `agy` interactively, and check `agy models` lists `gemini-4-neon-medium`. Then say "council on neon" when you start `/workflow:engineering`. Details: [guides/gemini-council.md](guides/gemini-council.md).
+
 ## What to expect
 
 **You will be asked to decide at these points (Engineering):**
@@ -52,7 +54,7 @@ The product-owner role needs the `grilling` and `to-spec` skills installed. It w
 
 **Run artifacts** live in a run folder you choose (`requirements.md`, `plan.md`, `decisions.md`, `reviews/round-<n>.md`, `reviews/ledger.md`). They aren't committed unless you ask.
 
-**Default models:** Opus for architect and the Review team, Sonnet for developer, a GPT model for council-arch (falling back to Claude if unavailable). You can override them per run.
+**Default models:** Opus for architect and the Review team, Sonnet for developer, Gemini 4 Neon or a GPT model for council-arch (falling back to Claude if neither is available). You can override them per run.
 
 ## Repo layout
 

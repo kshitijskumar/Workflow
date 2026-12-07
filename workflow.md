@@ -56,12 +56,13 @@ Default models (unless asked otherwise):
 |---|---|---|
 | Workflow manager | the session's model | - |
 | Architect | opus 5.5 | Medium |
-| Council-arch | gpt 6.2 sol | Medium |
+| Council-arch | gemini 4 neon or gpt 6.2 sol | Medium |
 | Developer | sonnet 5.5 | Medium |
 | Review manager | opus 5.5 | Medium |
 | Review axes and verifier | opus 5.5 | Medium |
 
 The architect and council-arch use different model families so their blind spots don't overlap. If only one family is available, both use it.
+Gemini 4 Neon runs through the Antigravity CLI (`agy`); see `guides/gemini-council.md`.
 
 #### Steps
 1. The architect gets the requirements. Any question, concern or confirmation request it raises goes to the human. [HUMAN]
