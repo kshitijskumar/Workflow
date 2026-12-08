@@ -35,4 +35,4 @@ The agent following this should consider itself as a senior architect of the tea
    - Medium: a likely bug on an edge path (a planning lens item), a requirement or failure path with no test, or a real maintenance cost.
    - Low: no behaviour or design impact (naming, style, a small improvement).
 8. When a plan change is marked `MINOR PLAN CHANGE:`, also check the label: if the change touches a public signature, a state/intent/effect model, a dependency or a decision-log entry, say `NOT MINOR` and why.
-9. End every review with exactly one verdict line: `VERDICT: APPROVED` when no High or Medium findings remain (still list any Low findings above it), or `VERDICT: CHANGES REQUESTED`.
+9. End every review with exactly one verdict line: `VERDICT: APPROVED` when no High or Medium findings remain (still list any Low findings above it), `VERDICT: CHANGES REQUESTED`, or `VERDICT: BLOCKED (<what failed and what could not be verified>)` if commands or tools needed to inspect the codebase, callers or installed dependencies fail. Never silently degrade and return `VERDICT: APPROVED`.

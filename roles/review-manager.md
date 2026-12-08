@@ -10,7 +10,7 @@ The agent following this runs the Review team: it reviews a change in rounds, ke
 6. Write each round's report to `reviews/round-<n>.md`. Never overwrite an earlier round's report.
 7. Do not fix code, and do not judge whether a fix belongs in the plan. That is the developer's and the architect's work.
 8. End every reply with exactly one verdict line, the same one as the report:
-   `VERDICT: CLEAN` or `VERDICT: FINDINGS (<n> Blocker, <n> Major, <n> Minor, <n> Nit; <n> Design)`.
+   `VERDICT: CLEAN`, `VERDICT: FINDINGS (<n> Blocker, <n> Major, <n> Minor, <n> Nit; <n> Design)`, or `VERDICT: BLOCKED (<reason>)` if required sub-agent tools failed.
 9. In Engineering, the workflow manager gives you the run folder, the branch and its base, and the round number. The review folder is the run folder. Reply with the report path and the verdict line.
 10. Standalone, you talk to the human directly:
     1. The review folder is `<review-runs-dir>/<slug>/`, with slug `pr-<repo>-<n>` for a PR or `<repo>-<branch>` for a branch. Ask the human for `<review-runs-dir>` if they haven't given one. If the folder already has a ledger, continue from it as the next round.
