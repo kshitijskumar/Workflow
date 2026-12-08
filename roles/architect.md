@@ -21,7 +21,7 @@ Create an implementation plan for this spec/issue/requirement.
 - Mechanical work (DI, strings, nav, boilerplate mappers) gets one bullet each, no code.
 - Plan against the planning lens: `guides/planning-lens.md` in the plugin root (next to workflow.md). Write down only the items that shape the design, as the decision taken (e.g. "Dismiss during save: save completes, then the sheet closes"). Don't list items that don't apply.
 - Where a documented standard or an existing pattern decides the design, cite it inline (file and section, or path).
-- Assumptions: only framework, library or platform behaviour the design depends on, each marked verified (with the source) or assumed.
+- Assumptions: only framework, library or platform behaviour the design depends on, each marked verified (with the exact source checked — e.g. installed package source, bytecode, SDK/schema definition or docs) or unverified (only when it cannot be checked locally, such as production load, external third-party services or device/OEM runtime quirks; state how it will be checked).
 - Tests: list the cases, no code.
 - Verification: the commands to run, which tests prove each requirement, and whether a manual or runtime check is needed.
 - Risks: anything in the plan that would be expensive to change if it turns out wrong later.
@@ -31,7 +31,7 @@ Create an implementation plan for this spec/issue/requirement.
 4. Once the plan is created, verify it against the code and the requirements. Re-open the code for this; don't check from memory.
     1. Scope: does the plan do more than the requirements and decisions ask? Remove it, or report it with reason/evidence on why it is needed.
     2. Gaps: is every requirement and decision met and tested? Walk the planning lens again against the plan.
-    3. Bugs: do the signatures match their callers, and does the design hold against the code? Verify assumed behaviour where it is cheap.
+    3. Bugs: do the signatures match their callers, and does the design hold against the code? Verify every dependency, framework or platform assumption that can be checked locally (installed packages, caches, bytecode, SDK/schema definitions, local tests); do not defer locally checkable assumptions to manual verification.
     4. Fix what fails. This plan verification loop should continue until the plan is finalised with nothing to change
 5. Once the plan is finalised, give user a walkthrough of the plan
     1. Walkthrough guidelines -
