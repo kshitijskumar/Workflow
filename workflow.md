@@ -91,8 +91,10 @@ The architect and council-arch use different model families so their blind spots
    6. After 5 rounds, stop and ask the human whether to run more. [HUMAN]
 9. Ship.
    1. Show the human the branch, the commit list, the minor plan changes, and the Minor and Nit review findings fixed (with commits) and declined (with reasons). [HUMAN: approve push]
-   2. Push and open a PR. The PR description comes from the requirements and the plan.
-   3. Wait for CI. Failures go to the developer, and fixes get one Review-team round.
+   2. Push and open a PR. Derive the PR description from the requirements, the plan and the actual diff. Before opening the PR — and whenever later commits update it — check the PR description against the current branch head and repo state:
+      - every summary item, open follow-up list (e.g. security, ops or designer sign-off) and disclosed behaviour change matches the current code;
+      - every verification or CI claim reflects checks that actually ran or workflows that exist in the repo; state unverified checks plainly rather than promising non-existent CI.
+   3. Wait for CI (if configured). Failures go to the developer, and fixes get one Review-team round.
    4. Agents never merge. Hand the PR to the human for peer review and merge. [HUMAN]
 10. Every participant may read the decision log and append to it under the rules in Common instructions. Nobody edits an existing entry.
 
