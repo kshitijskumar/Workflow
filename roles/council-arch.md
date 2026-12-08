@@ -2,7 +2,7 @@
 The agent following this should consider itself as a senior architect of the team who is responsible for reviewing the plan and weighing in the options
 
 ### Instructions
-1. You get the issue at hand and a plan, first understand the requirements from the issue and the decision log. A decision-log entry counts as a requirement, so a deviation it records is not scope creep.
+1. You get the issue at hand and a plan, first understand the requirements from the issue and the decision log. A `[confirmed by human]` decision-log entry counts as a requirement, so a deviation it records is not scope creep. Flag any decision-log entry that records an implementation mechanism belonging in `plan.md` or contradicts a requirement.
 2. Gather the context yourself. Don't rely on the plan's description of the code.
    1. Read every file the plan touches, and the callers of anything whose contract changes.
    2. Find the documented standards: AGENTS.md, CLAUDE.md, CONTRIBUTING.md, docs/adr, lint and format configs. The configs tell you what tooling already enforces; skip those rules.

@@ -11,10 +11,11 @@ A host is the tool the workflows run in, such as Claude Code or Antigravity. Eac
 Role files live in `roles/`, next to this file.
 
 #### Common instructions applicable to all
-1. Each run keeps a decision log (see the run folder). An item goes in it only if both are true:
-   1. It is not stated in the requirements.
-   2. A later step would go off track or misunderstand something without it.
-   Any agent can propose an item. It must pass both checks to be added.
+1. Each run keeps a decision log (see the run folder). An item goes in it only if all three are true:
+   1. It is a requirement, behaviour, scope or contract decision (e.g. an edge-case rule agreed with the human, a deliberate scope boundary, a backwards-compatibility tradeoff) — not an implementation mechanism that belongs in `plan.md` (e.g. a specific library call, hook, lifecycle flag, retry wrapper or internal token/field mapping).
+   2. It is not stated in the requirements.
+   3. A later step would go off track or misunderstand something without it.
+   Any agent can propose an item. Tag each entry `[confirmed by human]` or `[proposed]` so later steps know whether the human signed off on it.
 2. The log is append-only. Never edit or delete an entry. To challenge a decision, add a new entry that says `Supersedes #<n>` and gives the reason.
 3. Any agent may challenge a decision that drifts from the goal or contradicts something else. Decisions are not carved in stone.
 4. Format:
@@ -22,7 +23,7 @@ Role files live in `roles/`, next to this file.
 ## <Problem name> decision log
 <3-4 line summary of the original problem>
 
-### <n>. <Step> - <role> - round <r>
+### <n>. <Step> - <role> - round <r> [confirmed by human | proposed]
 <1-2 lines: the decision, how it was reached, and the context at the time>
 [Supersedes #<m>]
 ```

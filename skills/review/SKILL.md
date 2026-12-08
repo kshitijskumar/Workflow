@@ -57,7 +57,7 @@ Exclude generated and vendored files (lockfiles, `dist/`, snapshots, migrations 
 
 Try these in order and stop at the first hit:
 
-1. The spec files your brief gives. In Engineering these are `requirements.md` and `decisions.md`. A decision-log entry counts as spec, so a deviation it records is not scope creep. Never read or ask for `plan.md`.
+1. The spec files your brief gives. In Engineering these are `requirements.md` and `decisions.md`. A `[confirmed by human]` requirement or scope entry in `decisions.md` counts as spec, so a deviation it records is not scope creep. An unconfirmed (`[proposed]`) entry does not suppress Spec or Standards findings, and no decision-log entry ever suppresses a Correctness defect — if a logged decision causes a bug or contradicts the requirements, report it so it can be challenged. Never read or ask for `plan.md`.
 2. A path, URL, or issue number the user gave.
 3. For a PR: the issues it closes (`gh pr view <n> --json closingIssuesReferences`) and issue references in commit messages or the branch name (`#123`, `Closes #45`, `PROJ-88`, GitLab `!67`). Fetch them with whatever the repo uses (`gh issue view`, `glab issue view`, a tracker MCP), including comments, because acceptance criteria often live there. Add the PR description (`gh pr view <n> --json body`) to whatever you find.
 4. The PR description alone. If it is all you have, still run the Spec axis, and mark the spec as `PR description only (weak)` in the report header so a thin spec never looks like a pass.
@@ -175,6 +175,7 @@ The verifier's brief:
 >
 > You may lower a severity. Raise one only with new evidence. Merge exact duplicates **within** an axis. Do not move findings between axes and do not rank across axes.
 > For claims about dependency, framework or platform behaviour, check the locally installed package or SDK (source, bytecode, definitions) before deciding; do not rely on memory or mark locally checkable behaviour `PLAUSIBLE`.
+> Only reject a Spec or Standards finding based on `decisions.md` when the entry is `[confirmed by human]` and directly covers the point; never reject a Correctness defect solely because an entry appears in `decisions.md`.
 
 From round 2 on, also send the verifier every ledger finding marked as fixed since the last round, with its fix commit. Its brief for those:
 
