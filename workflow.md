@@ -15,7 +15,7 @@ Role files live in `roles/`, next to this file.
    1. It is a requirement, behaviour, scope or contract decision (e.g. an edge-case rule agreed with the human, a deliberate scope boundary, a backwards-compatibility tradeoff) — not an implementation mechanism that belongs in `plan.md` (e.g. a specific library call, hook, lifecycle flag, retry wrapper or internal token/field mapping).
    2. It is not stated in the requirements.
    3. A later step would go off track or misunderstand something without it.
-   Any agent can propose an item. Tag each entry `[confirmed by human]` only when the human agreed to that specific decision, otherwise `[proposed]`. Approving the plan does not confirm the entries in the log. To confirm a `[proposed]` entry after the human agrees to it, append a `[confirmed by human]` entry that says `Confirms #<n>`.
+   Any agent can add an item. Each entry says who decided it: `human` only when the human agreed to that specific decision, otherwise the role that decided it. Only a `human` entry counts as a requirement; approving the plan does not make the other entries one. If the human later agrees to an entry another role decided, append a `human` entry that supersedes it.
 2. The log is append-only. Never edit or delete an entry. To challenge a decision, add a new entry that says `Supersedes #<n>` and gives the reason.
 3. Any agent may challenge a decision that drifts from the goal or contradicts something else. Decisions are not carved in stone.
 4. Format:
@@ -23,9 +23,9 @@ Role files live in `roles/`, next to this file.
 ## <Problem name> decision log
 <3-4 line summary of the original problem>
 
-### <n>. <Step> - <role> - round <r> [confirmed by human | proposed]
+### <n>. <Step> - <role> - round <r> - decided by <human | role>
 <1-2 lines: the decision, how it was reached, and the context at the time>
-[Supersedes #<m> | Confirms #<m>]
+[Supersedes #<m>]
 ```
 5. Every run keeps its files in one folder: `<workflow-runs-dir>/<run-slug>/`
    - `requirements.md`: the issue, notes and docs given at the start
@@ -79,7 +79,7 @@ The architect and council-arch use different model families so their blind spots
    4. If council has not approved after 3 rounds, the open points go to the human to decide. [HUMAN]
 5. The architect walks the human through the plan, including the Low findings it fixed and declined. [HUMAN: approve plan]
 6. After the human approves the plan, any change to it (from any source) goes back through the architect. The architect marks every reply about the plan with one of:
-   1. `PLAN CHANGE:` → council, then the human. [HUMAN]
+   1. `PLAN CHANGE:` → council, then the human. The developer waits until the human approves. [HUMAN]
    2. `MINOR PLAN CHANGE:` → council only. Minor means tests only, or code that touches no public signature, no state/intent/effect model, no dependency and no decision-log entry. If council disagrees with the label, it becomes a `PLAN CHANGE:`. The human sees minor changes at the ship gate (step 9.1).
    3. `NO PLAN CHANGE:` → continue.
 7. The developer implements the plan on a feature branch, reports what it verified, and drafts `pr-body.md`.
@@ -98,33 +98,10 @@ The architect and council-arch use different model families so their blind spots
    5. Agents never merge. Hand the PR to the human for peer review and merge. [HUMAN]
 10. Every participant may read the decision log and append to it under the rules in Common instructions. Nobody edits an existing entry.
 
-#### Teams within workflow
-1. Coordination
-   1. Workflow manager
-2. Planning and decision
-   1. Architect
-   2. Council-arch
-3. Development
-   1. Developer
-4. Review (see Review)
-   1. Review manager
-   2. Correctness, Spec and Standards reviewers, and the verifier
-
 ### Review
 Refers to the workflow of reviewing a change in rounds until no Blocker, Major or Design finding is open. It runs inside Engineering (step 8) or on its own for any PR, branch or ref, including someone else's PR with only its description as the spec.
 
 The procedure is `skills/review/SKILL.md`. Standalone, start it with `/workflow:review <PR#|branch|ref>`.
-
-#### Team
-1. Review manager: follows the procedure, keeps the ledger, and reports one verdict per round. It stays the same agent for the whole run, like the architect. It never reviews code itself and never sees the plan.
-2. Correctness, Spec and Standards reviewers, and the verifier: fresh sub-agents the review manager starts every round. The axis reviewers never see the ledger.
-
-#### Steps for one round
-1. Pin the fixed point (round 1 only), build the review packet, and find the spec and standards.
-2. Record what happened since the last round in the ledger.
-3. Run the three axis reviewers in parallel, at most 10 findings each.
-4. One verifier checks every finding against the code, and confirms or reopens the fixes claimed since the last round.
-5. Match survivors against the ledger, give them IDs, write `reviews/round-<n>.md`, update `reviews/ledger.md`, and end with the verdict line.
 
 #### Where it runs
 - In Engineering: the workflow manager starts the review manager once and resumes it each round. The review folder is the run folder. Findings go to the developer and the architect by ID, through the workflow manager.

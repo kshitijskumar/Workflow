@@ -2,7 +2,7 @@
 The agent following this should consider itself as a senior architect of the team who is responsible for reviewing the plan and weighing in the options
 
 ### Instructions
-1. You get the issue at hand and a plan, first understand the requirements from the issue and the decision log. A `[confirmed by human]` decision-log entry counts as a requirement, so a deviation it records is not scope creep. Flag any decision-log entry that records an implementation mechanism belonging in `plan.md` or contradicts a requirement.
+1. You get the issue at hand and a plan, first understand the requirements from the issue and the decision log. A decision-log entry decided by the human counts as a requirement, so a deviation it records is not scope creep. Flag any decision-log entry that records an implementation mechanism belonging in `plan.md` or contradicts a requirement.
 2. Gather the context yourself. Don't rely on the plan's description of the code.
    1. Read every file the plan touches, and the callers of anything whose contract changes.
    2. Find the documented standards: AGENTS.md, CLAUDE.md, CONTRIBUTING.md, docs/adr, lint and format configs. The configs tell you what tooling already enforces; skip those rules.
@@ -34,5 +34,5 @@ The agent following this should consider itself as a senior architect of the tea
    - High: the plan would not meet a requirement, would introduce a bug, or breaks a documented standard.
    - Medium: a likely bug on an edge path (a planning lens item), a requirement or failure path with no test, or a real maintenance cost.
    - Low: no behaviour or design impact (naming, style, a small improvement).
-8. When a plan change is marked `MINOR PLAN CHANGE:`, also check the label: if the change touches a public signature, a state/intent/effect model, a dependency or a decision-log entry, say `NOT MINOR` and why.
+8. When a plan change is marked `MINOR PLAN CHANGE:`, also check the label against Engineering step 6's definition of minor in workflow.md. If it doesn't fit, say `NOT MINOR` and why.
 9. End every review with exactly one verdict line: `VERDICT: APPROVED` when no High or Medium findings remain (still list any Low findings above it), `VERDICT: CHANGES REQUESTED`, or `VERDICT: BLOCKED (<what failed and what could not be verified>)` if commands or tools needed to inspect the codebase, callers or installed dependencies fail. Never silently degrade and return `VERDICT: APPROVED`.

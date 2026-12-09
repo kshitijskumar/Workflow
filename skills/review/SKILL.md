@@ -59,7 +59,7 @@ Exclude generated and vendored files (lockfiles, `dist/`, snapshots, migrations 
 
 Try these in order and stop at the first hit:
 
-1. The spec files your brief gives. In Engineering these are `requirements.md` and `decisions.md`, plus `pr-body.md`, the draft PR description: it is not spec, but its claims are checked against the code (see the Spec sub-agent). A `[confirmed by human]` requirement or scope entry in `decisions.md` counts as spec, so a deviation it records is not scope creep. An unconfirmed (`[proposed]`) entry does not suppress Spec or Standards findings, and no decision-log entry ever suppresses a Correctness defect — if a logged decision causes a bug or contradicts the requirements, report it so it can be challenged. Never read or ask for `plan.md`.
+1. The spec files your brief gives. In Engineering these are `requirements.md` and `decisions.md`, plus `pr-body.md`, the draft PR description: it is not spec, but its claims are checked against the code (see the Spec sub-agent). A requirement or scope entry in `decisions.md` decided by the human counts as spec, so a deviation it records is not scope creep. An entry decided by any other role does not suppress Spec or Standards findings, and no decision-log entry ever suppresses a Correctness defect — if a logged decision causes a bug or contradicts the requirements, report it so it can be challenged. Never read or ask for `plan.md`.
 2. A path, URL, or issue number the user gave.
 3. For a PR: the issues it closes (`gh pr view <n> --json closingIssuesReferences`) and issue references in commit messages or the branch name (`#123`, `Closes #45`, `PROJ-88`, GitLab `!67`). Fetch them with whatever the repo uses (`gh issue view`, `glab issue view`, a tracker MCP), including comments, because acceptance criteria often live there. Add the PR description (`gh pr view <n> --json body`) to whatever you find.
 4. The PR description alone. If it is all you have, still run the Spec axis, and mark the spec as `PR description only (weak)` in the report header so a thin spec never looks like a pass.
@@ -85,11 +85,7 @@ Each entry reads _what it is_ → _how to fix_:
 - **Primitive Obsession**: a raw string or number standing in for a domain concept. → Give the concept its own small type.
 - **Repeated Switches**: the same `switch` or `if`-cascade on the same discriminator in several places. → Use polymorphism, or one shared map.
 - **Shotgun Surgery**: one logical change forces scattered edits across many files. → Gather what changes together into one module.
-- **Divergent Change**: one module is edited for several unrelated reasons. → Split it so each module changes for one reason.
 - **Speculative Generality**: abstraction, params, or hooks for needs the spec doesn't have. → Inline it until a real need appears.
-- **Message Chains**: `a.b().c().d()` navigation the caller shouldn't depend on. → Hide the walk behind one method.
-- **Middle Man**: a unit that mostly just delegates. → Cut it and call the target directly.
-- **Refused Bequest**: a subtype that ignores or overrides most of what it inherits. → Use composition instead of inheritance.
 
 ## 4. Run the axis sub-agents in parallel
 
@@ -180,7 +176,7 @@ The verifier's brief:
 >
 > You may lower a severity. Raise one only with new evidence. Merge exact duplicates **within** an axis. Do not move findings between axes and do not rank across axes.
 > For claims about dependency, framework or platform behaviour, check the locally installed package or SDK (source, bytecode, definitions) before deciding; do not rely on memory or mark locally checkable behaviour `PLAUSIBLE`.
-> Only reject a Spec or Standards finding based on `decisions.md` when the entry is `[confirmed by human]` and directly covers the point; never reject a Correctness defect solely because an entry appears in `decisions.md`.
+> Only reject a Spec or Standards finding based on `decisions.md` when the entry was decided by the human and directly covers the point; never reject a Correctness defect solely because an entry appears in `decisions.md`.
 
 From round 2 on, also send the verifier every ledger finding marked as fixed since the last round, with its fix commit. Its brief for those:
 
@@ -188,7 +184,7 @@ From round 2 on, also send the verifier every ledger finding marked as fixed sin
 
 Drop REJECTED findings. Report how many were dropped, so the user can see the noise rate.
 
-Then match the survivors against the ledger (step 7). Drop a finding that repeats one marked `declined`, or `countered` by a `[confirmed by human]` decision-log entry, unless the verifier shows the code still has the defect the reason didn't address. Never drop a Correctness finding only because a decision-log entry countered it. Give every remaining finding a new ledger ID.
+Then match the survivors against the ledger (step 7). Drop a finding that repeats one marked `declined`, or `countered` by a decision-log entry the human decided, unless the verifier shows the code still has the defect the reason didn't address. Never drop a Correctness finding only because a decision-log entry countered it. Give every remaining finding a new ledger ID.
 
 ## 6. Report
 
