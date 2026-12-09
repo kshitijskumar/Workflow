@@ -85,11 +85,7 @@ Each entry reads _what it is_ → _how to fix_:
 - **Primitive Obsession**: a raw string or number standing in for a domain concept. → Give the concept its own small type.
 - **Repeated Switches**: the same `switch` or `if`-cascade on the same discriminator in several places. → Use polymorphism, or one shared map.
 - **Shotgun Surgery**: one logical change forces scattered edits across many files. → Gather what changes together into one module.
-- **Divergent Change**: one module is edited for several unrelated reasons. → Split it so each module changes for one reason.
 - **Speculative Generality**: abstraction, params, or hooks for needs the spec doesn't have. → Inline it until a real need appears.
-- **Message Chains**: `a.b().c().d()` navigation the caller shouldn't depend on. → Hide the walk behind one method.
-- **Middle Man**: a unit that mostly just delegates. → Cut it and call the target directly.
-- **Refused Bequest**: a subtype that ignores or overrides most of what it inherits. → Use composition instead of inheritance.
 
 ## 4. Run the axis sub-agents in parallel
 
