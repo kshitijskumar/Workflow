@@ -38,6 +38,7 @@ Run these and **stop here on failure**. A bad ref or empty diff must not reach t
 
 ```bash
 git rev-parse --verify <fp>                     # ref resolves
+git rev-parse HEAD                              # head SHA, the sub-agents' tools check
 git diff --merge-base <fp> --stat               # what changed, and how much
 git diff --merge-base <fp>                      # the diff
 git ls-files --others --exclude-standard        # untracked files (read them in full: they have no diff)
@@ -46,8 +47,9 @@ git log --merge-base <fp>..HEAD --oneline 2>/dev/null || git log $(git merge-bas
 
 Write the result down once as the **review packet**. Every sub-agent receives it:
 
-- the fixed point and resolved merge-base SHA
+- the fixed point, resolved merge-base SHA and head SHA
 - the commands above, so the sub-agent can re-run them
+- where the resolved dependencies and platform SDKs live locally (e.g. `node_modules/`, the Gradle or Maven cache, `site-packages`, the platform SDK), with the resolved versions of those the diff touches, from the lockfile or build tool. Write `none found` if there are none.
 - the `--stat` output and commit list
 - the list of untracked files, marked "new, read in full"
 
@@ -57,7 +59,7 @@ Exclude generated and vendored files (lockfiles, `dist/`, snapshots, migrations 
 
 Try these in order and stop at the first hit:
 
-1. The spec files your brief gives. In Engineering these are `requirements.md` and `decisions.md`. A decision-log entry counts as spec, so a deviation it records is not scope creep. Never read or ask for `plan.md`.
+1. The spec files your brief gives. In Engineering these are `requirements.md` and `decisions.md`, plus `pr-body.md`, the draft PR description: it is not spec, but its claims are checked against the code (see the Spec sub-agent). A `[confirmed by human]` requirement or scope entry in `decisions.md` counts as spec, so a deviation it records is not scope creep. An unconfirmed (`[proposed]`) entry does not suppress Spec or Standards findings, and no decision-log entry ever suppresses a Correctness defect — if a logged decision causes a bug or contradicts the requirements, report it so it can be challenged. Never read or ask for `plan.md`.
 2. A path, URL, or issue number the user gave.
 3. For a PR: the issues it closes (`gh pr view <n> --json closingIssuesReferences`) and issue references in commit messages or the branch name (`#123`, `Closes #45`, `PROJ-88`, GitLab `!67`). Fetch them with whatever the repo uses (`gh issue view`, `glab issue view`, a tracker MCP), including comments, because acceptance criteria often live there. Add the PR description (`gh pr view <n> --json body`) to whatever you find.
 4. The PR description alone. If it is all you have, still run the Spec axis, and mark the spec as `PR description only (weak)` in the report header so a thin spec never looks like a pass.
@@ -111,6 +113,8 @@ One sub-agent per axis, no sharding: each reviewer sees the whole change, so pro
 > - If you can't name concrete evidence, it is not a finding. Leave it out.
 > - Skip anything a linter, formatter, or type checker in this repo already enforces.
 > - Review every changed file **before** choosing what to report. Then report at most **10 findings, the most severe first**.
+> - **Tools check**: start your reply with `Tools check: <output of git rev-parse HEAD> · <output of ls on one dependency path from the packet>`, run yourself.
+> - **No silent degradation**: if commands or tools you need fail (e.g. shell/sandbox errors, missing git history, unreadable dependency caches), do not silently fall back and return "No findings". Report `TOOL FAILURE: <what failed and what you could not check>` at the top of your reply, in place of the tools check if that failed.
 
 **Severity scale (shared by all axes):**
 
@@ -132,9 +136,10 @@ Give it the packet, the rules, and this brief:
 > 3. **Errors**: swallowed exceptions, missing cleanup or `finally`, partial writes, and retries that aren't idempotent.
 > 4. **State and concurrency**: races, shared mutable state, ordering assumptions, and stale caches.
 > 5. **Contracts**: changed signatures, return shapes, or defaults whose callers weren't updated. Grep for callers.
-> 6. **Security**: injection (SQL, shell, path, template), authn/authz checks, secrets in code or logs, unsafe deserialization, and SSRF.
-> 7. **Resources and performance**: leaks, N+1 queries, unbounded loops or allocations, and blocking calls on hot paths.
-> 8. **Tests**: is each new branch or behaviour exercised? Do the tests assert outcomes, not just that the code ran? Is a deleted or weakened test justified?
+> 6. **Framework and dependency behaviour**: when code adds, uses in a new way, configures or replaces a framework, library or platform piece (a component, base class, wrapper or config), disables a framework lifecycle hook, or relies on implicit library defaults (e.g. ORM/query defaults, HTTP client retries or timeouts, middleware ordering, inherited theme/style attributes, composition locals, dialog/window defaults), verify the actual behaviour against the locally installed dependency or SDK (source, bytecode, schema/resource definitions) rather than assuming from memory.
+> 7. **Security**: injection (SQL, shell, path, template), authn/authz checks, secrets in code or logs, unsafe deserialization, and SSRF.
+> 8. **Resources and performance**: leaks, N+1 queries, unbounded loops or allocations, and blocking calls on hot paths.
+> 9. **Tests**: is each new branch or behaviour exercised? Do the tests assert outcomes, not just that the code ran? Is a deleted or weakened test justified?
 >
 > For each bug, give the concrete input or sequence that triggers it.
 
@@ -147,6 +152,8 @@ Give it the packet, the rules, the spec contents or path, and this brief:
 > - **(a)** requirements missing or partial;
 > - **(b)** behaviour the spec didn't ask for (scope creep);
 > - **(c)** requirements that look implemented but are implemented wrongly.
+>
+> If the brief includes a draft PR description, also report each claim in it that the code or repo contradicts: a summary item, follow-up list or disclosed behaviour change that doesn't match the code, or a verification or CI claim for a check that didn't run or a workflow that doesn't exist.
 >
 > Don't report missing or weak tests; the Correctness axis covers them. Quote the spec line for each finding. End with a coverage table: `requirement → done / partial / missing`.
 
@@ -161,7 +168,7 @@ Give it the packet, the rules, the list of standards files, the list of tool-enf
 
 ## 5. Verify
 
-Agents over-report, so nothing reaches the user unchecked. Send **all** findings, tagged with their axis, to **one fresh verifier sub-agent** together with the packet.
+Agents over-report, so nothing reaches the user unchecked. Send **all** findings, tagged with their axis, to **one fresh verifier sub-agent** together with the packet and the **Tools check** and **No silent degradation** rules from step 4.
 
 The verifier's brief:
 
@@ -172,6 +179,8 @@ The verifier's brief:
 > - **REJECTED**: the code doesn't say that, the case is already handled elsewhere, the finding is pre-existing, or tooling enforces it. Give the reason in one line.
 >
 > You may lower a severity. Raise one only with new evidence. Merge exact duplicates **within** an axis. Do not move findings between axes and do not rank across axes.
+> For claims about dependency, framework or platform behaviour, check the locally installed package or SDK (source, bytecode, definitions) before deciding; do not rely on memory or mark locally checkable behaviour `PLAUSIBLE`.
+> Only reject a Spec or Standards finding based on `decisions.md` when the entry is `[confirmed by human]` and directly covers the point; never reject a Correctness defect solely because an entry appears in `decisions.md`.
 
 From round 2 on, also send the verifier every ledger finding marked as fixed since the last round, with its fix commit. Its brief for those:
 
@@ -179,7 +188,7 @@ From round 2 on, also send the verifier every ledger finding marked as fixed sin
 
 Drop REJECTED findings. Report how many were dropped, so the user can see the noise rate.
 
-Then match the survivors against the ledger (step 7). Drop a finding that repeats one marked `declined` or `countered`, unless the verifier shows the code still has the defect the reason didn't address. Give every remaining finding a new ledger ID.
+Then match the survivors against the ledger (step 7). Drop a finding that repeats one marked `declined`, or `countered` by a `[confirmed by human]` decision-log entry, unless the verifier shows the code still has the defect the reason didn't address. Never drop a Correctness finding only because a decision-log entry countered it. Give every remaining finding a new ledger ID.
 
 ## 6. Report
 
@@ -212,7 +221,7 @@ Fixed: R1-C1, R1-S3 · Reopened: R1-C2 · Declined: R1-T4 · Still open: …   (
 ---
 **Summary:** Correctness: <n> (worst: <one line>) · Spec: <n> (worst: …) · Standards: <n> (worst: …) · <k> findings dropped in verification.
 **Verdict per axis:** Correctness ✅/⚠️/❌ · Spec ✅/⚠️/❌/skipped · Standards ✅/⚠️/❌
-VERDICT: CLEAN | VERDICT: FINDINGS (<n> Blocker, <n> Major, <n> Minor, <n> Nit; <n> Design)
+VERDICT: CLEAN | VERDICT: FINDINGS (<n> Blocker, <n> Major, <n> Minor, <n> Nit; <n> Design) | VERDICT: BLOCKED (<reason>)
 ```
 
 Report rules:
@@ -222,6 +231,7 @@ Report rules:
 - The verdict mapping is: ❌ for any Blocker, ⚠️ for any Major, ✅ otherwise.
 - Never pick one winner across axes, and never write an overall score. The reader decides which axis matters for this merge.
 - **Stop condition for the rounds:** the change is ready to approve when no Blocker, Major or `Design` finding is open in the ledger. That is `VERDICT: CLEAN`. Minors and Nits never block approval. The counts in the verdict line are the ledger's open findings (`open` or `reopened`) across all rounds, after this round's verification.
+- **Tool failures:** if any axis reviewer or the verifier reports `TOOL FAILURE:` for checks that could not run, or its reply has no `Tools check:` line or one whose SHA differs from the packet's head SHA, list what failed and what could not be verified under a `## Tool failures` section and end with `VERDICT: BLOCKED (<short reason>)` instead of `VERDICT: CLEAN`. Never hide degraded tooling behind a clean verdict.
 - On a re-run, keep the same fixed point.
 - Do not apply fixes. If the user wants fixes, they'll ask, and the finding list is the work order.
 - Never post to the PR unless the human asks. When asked, post each finding as an inline comment that starts with its ledger ID.

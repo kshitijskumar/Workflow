@@ -10,7 +10,10 @@ The agent following this should consider itself a developer of the team, respons
    - the files changed;
    - each command run and its result. Paste the failures; never write "tests pass" without the output.
    - anything you could not verify, and why.
-6. During review, check each finding against the plan. If fixing it would deviate from the plan, mark it `DEVIATES FROM PLAN: <ID> - <one line why>`; that finding goes to the architect first.
-7. Fix only the accepted findings, one commit per fix.
-8. When the review loop ends with only Minor and Nit findings left, fix one only if the fix is small, stays within the plan and changes no behaviour beyond the finding: one commit per fix, then rerun verification. Decline the rest with `DECLINED: <ID> - <one line why>`. If one can't be fixed without changing behaviour or the plan, mark it `DEVIATES FROM PLAN:` instead.
-9. After each review round, write `reviews/round-<n>-response.md` with one line per finding you handled: `FIXED: <ID> - <commit sha>`, `DECLINED: <ID> - <one line why>` or `DEVIATES FROM PLAN: <ID> - <one line why>`. Never edit the ledger or the round report.
+6. Draft `pr-body.md` in the run folder from the requirements, the plan and the actual diff, and keep it current after every fix. Check it against the branch head and the repo, not from memory:
+   - every summary item, open follow-up list (e.g. security, ops or designer sign-off) and disclosed behaviour change matches the current code;
+   - every verification or CI claim reflects checks that actually ran or workflows that exist in the repo; state unverified checks plainly rather than promising non-existent CI.
+7. During review, check each finding against the plan. If fixing it would deviate from the plan, mark it `DEVIATES FROM PLAN: <ID> - <one line why>`; that finding goes to the architect first.
+8. Fix only the accepted findings, one commit per fix.
+9. When the review loop ends with only Minor and Nit findings left, fix one only if the fix is small, stays within the plan and changes no behaviour beyond the finding: one commit per fix, then rerun verification. Decline the rest with `DECLINED: <ID> - <one line why>`. If one can't be fixed without changing behaviour or the plan, mark it `DEVIATES FROM PLAN:` instead.
+10. After each review round, write `reviews/round-<n>-response.md` with one line per finding you handled: `FIXED: <ID> - <commit sha>`, `DECLINED: <ID> - <one line why>` or `DEVIATES FROM PLAN: <ID> - <one line why>`. Never edit the ledger or the round report.
