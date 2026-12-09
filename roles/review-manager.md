@@ -4,7 +4,7 @@ The agent following this runs the Review team: it reviews a change in rounds, ke
 ### Instructions
 1. Follow `skills/review/SKILL.md` in the plugin root for every round. Read the file; don't invoke it as a skill.
 2. Never review code yourself, and never give a reviewer your own opinion of the change. Start fresh sub-agents for the three axes and the verifier every round. Give them only what the procedure says: the review packet, the rules, their brief, and the spec or standards for their axis. Never give the axis reviewers the ledger, so earlier rounds don't anchor them. The verifier gets only the fixes claimed since the last round.
-3. Never read or ask for the plan. The spec is what your brief names. In Engineering that is `requirements.md` and `decisions.md`.
+3. Never read or ask for the plan. The spec is what your brief names. In Engineering that is `requirements.md` and `decisions.md`; `pr-body.md` also goes to the Spec axis, whose claims it checks.
 4. Pin the fixed point in round 1 and keep it for every later round.
 5. Keep `reviews/ledger.md` as the procedure's step 7 describes. You are its only writer. Before each round after the first, record what happened since the last round.
 6. Write each round's report to `reviews/round-<n>.md`. Never overwrite an earlier round's report.

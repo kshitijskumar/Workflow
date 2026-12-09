@@ -15,7 +15,7 @@ Role files live in `roles/`, next to this file.
    1. It is a requirement, behaviour, scope or contract decision (e.g. an edge-case rule agreed with the human, a deliberate scope boundary, a backwards-compatibility tradeoff) — not an implementation mechanism that belongs in `plan.md` (e.g. a specific library call, hook, lifecycle flag, retry wrapper or internal token/field mapping).
    2. It is not stated in the requirements.
    3. A later step would go off track or misunderstand something without it.
-   Any agent can propose an item. Tag each entry `[confirmed by human]` or `[proposed]` so later steps know whether the human signed off on it.
+   Any agent can propose an item. Tag each entry `[confirmed by human]` only when the human agreed to that specific decision, otherwise `[proposed]`. Approving the plan does not confirm the entries in the log. To confirm a `[proposed]` entry after the human agrees to it, append a `[confirmed by human]` entry that says `Confirms #<n>`.
 2. The log is append-only. Never edit or delete an entry. To challenge a decision, add a new entry that says `Supersedes #<n>` and gives the reason.
 3. Any agent may challenge a decision that drifts from the goal or contradicts something else. Decisions are not carved in stone.
 4. Format:
@@ -25,12 +25,13 @@ Role files live in `roles/`, next to this file.
 
 ### <n>. <Step> - <role> - round <r> [confirmed by human | proposed]
 <1-2 lines: the decision, how it was reached, and the context at the time>
-[Supersedes #<m>]
+[Supersedes #<m> | Confirms #<m>]
 ```
 5. Every run keeps its files in one folder: `<workflow-runs-dir>/<run-slug>/`
    - `requirements.md`: the issue, notes and docs given at the start
    - `plan.md`: the architect's current plan, overwritten in place on each revision
    - `decisions.md`: the decision log
+   - `pr-body.md`: the draft PR description, kept by the developer
    - `reviews/round-<n>.md`: the output of each review round
    - `reviews/round-<n>-response.md`: the developer's disposition of each finding in that round
    - `reviews/ledger.md`: every review finding and its current status, kept by the review manager
@@ -81,21 +82,20 @@ The architect and council-arch use different model families so their blind spots
    1. `PLAN CHANGE:` → council, then the human. [HUMAN]
    2. `MINOR PLAN CHANGE:` → council only. Minor means tests only, or code that touches no public signature, no state/intent/effect model, no dependency and no decision-log entry. If council disagrees with the label, it becomes a `PLAN CHANGE:`. The human sees minor changes at the ship gate (step 9.1).
    3. `NO PLAN CHANGE:` → continue.
-7. The developer implements the plan on a feature branch and reports what it verified.
+7. The developer implements the plan on a feature branch, reports what it verified, and drafts `pr-body.md`.
 8. Review loop. One round is one Review-team round (see Review) plus the fixes for that round.
-   1. The developer commits the implementation. The review manager gets the requirements, the decision log, the branch and its base. It never gets the plan, so the review isn't anchored to it.
+   1. The developer commits the implementation. The review manager gets the requirements, the decision log, `pr-body.md`, the branch and its base. It never gets the plan, so the review isn't anchored to it.
    2. The review manager runs the round and returns `reviews/round-<n>.md` and a verdict line.
    3. Findings go to the developer by ledger ID. Any finding tagged `Design`, or one the developer says would deviate from the plan, goes to the architect first. The architect decides fix or counter. If the fix changes the plan, step 6 applies.
-   4. The developer fixes the accepted findings, one commit per fix, and records each finding's outcome in `reviews/round-<n>-response.md`.
+   4. The developer fixes the accepted findings, one commit per fix, records each finding's outcome in `reviews/round-<n>-response.md`, and updates `pr-body.md` to match.
    5. The loop ends at `VERDICT: CLEAN`: no open Blocker, Major or Design finding. The developer then fixes or declines the open Minor and Nit findings, with no further review round.
    6. After 5 rounds, stop and ask the human whether to run more. [HUMAN]
 9. Ship.
-   1. Show the human the branch, the commit list, the minor plan changes, and the Minor and Nit review findings fixed (with commits) and declined (with reasons). [HUMAN: approve push]
-   2. Push and open a PR. Derive the PR description from the requirements, the plan and the actual diff. Before opening the PR — and whenever later commits update it — check the PR description against the current branch head and repo state:
-      - every summary item, open follow-up list (e.g. security, ops or designer sign-off) and disclosed behaviour change matches the current code;
-      - every verification or CI claim reflects checks that actually ran or workflows that exist in the repo; state unverified checks plainly rather than promising non-existent CI.
-   3. Wait for CI (if configured). Failures go to the developer, and fixes get one Review-team round.
-   4. Agents never merge. Hand the PR to the human for peer review and merge. [HUMAN]
+   1. Show the human the branch, the commit list, the minor plan changes, and the Minor and Nit review findings fixed (with commits) and declined (with reasons).
+   2. The architect lists every `unverified` assumption and every Risk in `plan.md`, each with how it was checked or `not checked`. Show the list to the human. If the human skips a check, the developer adds the item to `pr-body.md` as known-unverified. [HUMAN: approve push]
+   3. Push and open a PR with `pr-body.md` as its description. When later commits change it, the developer updates `pr-body.md` and the PR description together.
+   4. Wait for CI (if configured). Failures go to the developer, and fixes get one Review-team round.
+   5. Agents never merge. Hand the PR to the human for peer review and merge. [HUMAN]
 10. Every participant may read the decision log and append to it under the rules in Common instructions. Nobody edits an existing entry.
 
 #### Teams within workflow
