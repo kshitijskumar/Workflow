@@ -15,7 +15,7 @@ Role files live in `roles/`, next to this file.
    1. It is a requirement, behaviour, scope or contract decision (e.g. an edge-case rule agreed with the human, a deliberate scope boundary, a backwards-compatibility tradeoff) — not an implementation mechanism that belongs in `plan.md` (e.g. a specific library call, hook, lifecycle flag, retry wrapper or internal token/field mapping).
    2. It is not stated in the requirements.
    3. A later step would go off track or misunderstand something without it.
-   Any agent can propose an item. Tag each entry `[confirmed by human]` only when the human agreed to that specific decision, otherwise `[proposed]`. Approving the plan does not confirm the entries in the log. To confirm a `[proposed]` entry after the human agrees to it, append a `[confirmed by human]` entry that says `Confirms #<n>`.
+   Any agent can add an item. Each entry says who decided it: `human` only when the human agreed to that specific decision, otherwise the role that decided it. Only a `human` entry counts as a requirement; approving the plan does not make the other entries one. If the human later agrees to an entry another role decided, append a `human` entry that supersedes it.
 2. The log is append-only. Never edit or delete an entry. To challenge a decision, add a new entry that says `Supersedes #<n>` and gives the reason.
 3. Any agent may challenge a decision that drifts from the goal or contradicts something else. Decisions are not carved in stone.
 4. Format:
@@ -23,9 +23,9 @@ Role files live in `roles/`, next to this file.
 ## <Problem name> decision log
 <3-4 line summary of the original problem>
 
-### <n>. <Step> - <role> - round <r> [confirmed by human | proposed]
+### <n>. <Step> - <role> - round <r> - decided by <human | role>
 <1-2 lines: the decision, how it was reached, and the context at the time>
-[Supersedes #<m> | Confirms #<m>]
+[Supersedes #<m>]
 ```
 5. Every run keeps its files in one folder: `<workflow-runs-dir>/<run-slug>/`
    - `requirements.md`: the issue, notes and docs given at the start
