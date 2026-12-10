@@ -39,7 +39,7 @@ Role files live in `roles/`, next to this file.
    Agents read these files directly. They are not relayed through the manager.
    An agent reads only the files its step gives it.
    These files are not committed unless the human asks.
-6. In workflows with a workflow manager, each role runs as its own agent and gets only what it needs: its role file, the run folder paths for its step, and the decision log.
+6. In workflows with a workflow manager, each role runs as its own agent and gets only what it needs: its role file, the run folder paths for its step, and (except the Review team) the decision log.
 
 ### Discovery
 Refers to the workflow of turning an idea into an issue ready for Engineering.
@@ -84,9 +84,9 @@ The architect and council-arch use different model families so their blind spots
    3. `NO PLAN CHANGE:` → continue.
 7. The developer implements the plan on a feature branch, reports what it verified, and drafts `pr-body.md`.
 8. Review loop. One round is one Review-team round (see Review) plus the fixes for that round.
-   1. The developer commits the implementation. The review manager gets the requirements, the decision log, `pr-body.md`, the branch and its base. It never gets the plan, so the review isn't anchored to it.
+   1. The developer commits the implementation. The review manager gets the requirements, `pr-body.md`, the branch and its base. It never gets the plan or the decision log, so the review isn't anchored to them.
    2. The review manager runs the round and returns `reviews/round-<n>.md` and a verdict line.
-   3. Findings go to the developer by ledger ID. Any finding tagged `Design`, or one the developer says would deviate from the plan, goes to the architect first. The architect decides fix or counter. If the fix changes the plan, step 6 applies.
+   3. Findings go to the developer by ledger ID. Any finding tagged `Design`, or one the developer says would deviate from the plan, goes to the architect first. The architect decides fix or counter. If a finding is already covered by a decision in `decisions.md`, the developer or architect triages and counters/declines it by citing the decision-log entry. If a fix changes the plan, step 6 applies.
    4. The developer fixes the accepted findings, one commit per fix, records each finding's outcome in `reviews/round-<n>-response.md`, and updates `pr-body.md` to match.
    5. The loop ends at `VERDICT: CLEAN`: no open Blocker, Major or Design finding. The developer then fixes or declines the open Minor and Nit findings, with no further review round.
    6. After 5 rounds, stop and ask the human whether to run more. [HUMAN]
@@ -96,7 +96,7 @@ The architect and council-arch use different model families so their blind spots
    3. Push and open a PR with `pr-body.md` as its description. When later commits change it, the developer updates `pr-body.md` and the PR description together.
    4. Wait for CI (if configured). Failures go to the developer, and fixes get one Review-team round.
    5. Agents never merge. Hand the PR to the human for peer review and merge. [HUMAN]
-10. Every participant may read the decision log and append to it under the rules in Common instructions. Nobody edits an existing entry.
+10. Every Engineering participant except the Review team may read the decision log and append to it under the rules in Common instructions. Nobody edits an existing entry.
 
 #### Teams within workflow
 1. Coordination
@@ -116,7 +116,7 @@ Refers to the workflow of reviewing a change in rounds until no Blocker, Major o
 The procedure is `skills/review/SKILL.md`. Standalone, start it with `/workflow:review <PR#|branch|ref>`.
 
 #### Team
-1. Review manager: follows the procedure, keeps the ledger, and reports one verdict per round. It stays the same agent for the whole run, like the architect. It never reviews code itself and never sees the plan.
+1. Review manager: follows the procedure, keeps the ledger, and reports one verdict per round. It stays the same agent for the whole run, like the architect. It never reviews code itself and never sees the plan or the decision log.
 2. Correctness, Spec and Standards reviewers, and the verifier: fresh sub-agents the review manager starts every round. The axis reviewers never see the ledger.
 
 #### Steps for one round

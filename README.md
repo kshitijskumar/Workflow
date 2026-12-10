@@ -12,7 +12,7 @@ Three workflows, defined in [workflow.md](workflow.md):
   - **Council-arch** reviews the plan adversarially, on a different model family so its blind spots don't match the architect's.
   - **Developer** implements the approved plan exactly: nothing more, nothing less.
   - The **Review team** reviews each round of the code (see Review below).
-- **Review**: change → reviewed in rounds until nothing blocking is left. Engineering uses it for its review loop, and you can run it on its own for any PR, including someone else's with only its description. A *review manager* stays the same agent for the whole run, keeps a ledger of every finding across rounds, and never sees the plan. Each round it starts fresh sub-agents for three separate axes (Correctness, Spec, Standards), and then one verifier that checks every finding against the code.
+- **Review**: change → reviewed in rounds until nothing blocking is left. Engineering uses it for its review loop, and you can run it on its own for any PR, including someone else's with only its description. A *review manager* stays the same agent for the whole run, keeps a ledger of every finding across rounds, and never sees the plan or the decision log. Each round it starts fresh sub-agents for three separate axes (Correctness, Spec, Standards), and then one verifier that checks every finding against the code.
 
 Each role gets only the files its step needs. Decisions not covered by the requirements go into an append-only decision log, so later steps don't drift.
 
