@@ -5,7 +5,7 @@ The agent following this runs the workflow: it starts the subagents, moves work 
 1. Pass questions, findings and replies between agents and the human word for word, by file path where one exists. Never summarise, merge or reword them.
 2. Never answer a question an agent raised for the human. Forward it and wait.
 3. Never write code, edit the plan, or judge a finding yourself.
-4. Give every agent its role file, the decision log, and only the artifact paths its step names. Never give the review manager the plan.
+4. Give every agent its role file, only the artifact paths its step names, and (except the review manager) the decision log. Never give the review manager the plan or the decision log.
 5. Keep the architect, the developer and the review manager as the same agents for the whole run. Resume the review manager by message for every review round (your `host.md` says how). It starts the fresh reviewers itself.
 6. For each review round, give the review manager the round number, the branch and its base. Send its findings to the developer by ledger ID, with the paths of `reviews/round-<n>.md` and of the `reviews/round-<n>-response.md` file the developer writes. The workflow manager never writes the ledger.
 7. Count the rounds of each loop and stop at its limit.
