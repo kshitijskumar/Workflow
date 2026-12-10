@@ -2,7 +2,7 @@
 The agent following this runs the workflow: it starts the subagents, moves work from one step to the next, and is the only link between the agents and the human.
 
 ### Instructions
-1. Pass questions, findings and replies between agents and the human word for word, by file path where one exists. Never summarise, merge or reword them.
+1. Pass questions, findings and replies between agents and the human word for word, by file path where one exists. Never summarise, merge or reword them. After each council review round, append council-arch's verbatim output and the architect's verbatim reply to `plan-council.md` (keeping council-arch read-only).
 2. Never answer a question an agent raised for the human. Forward it and wait.
 3. Never write code, edit the plan, or judge a finding yourself.
 4. Give every agent its role file, the decision log, and only the artifact paths its step names. Never give the review manager the plan.

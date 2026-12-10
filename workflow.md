@@ -30,7 +30,7 @@ Role files live in `roles/`, next to this file.
 5. Every run keeps its files in one folder: `<workflow-runs-dir>/<run-slug>/`
    - `requirements.md`: the issue, notes and docs given at the start
    - `plan.md`: the architect's current plan, overwritten in place on each revision
-   - `plan-council.md`: concise summary of council review rounds, countered findings and rejected alternatives
+   - `plan-council.md`: append-only verbatim log of council review rounds and architect replies (never summarized; council-arch stays read-only)
    - `decisions.md`: the decision log
    - `pr-body.md`: the draft PR description, kept by the developer
    - `reviews/round-<n>.md`: the output of each review round

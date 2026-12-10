@@ -41,14 +41,14 @@ Spawn (or resume) **council-arch** per `host.md` with:
 - `<plugin root>/roles/council-arch.md`
 - `<plugin root>/workflow.md`
 - `<plugin root>/guides/planning-lens.md`
-- The run folder paths: `requirements.md`, `plan.md`, `decisions.md` (and `plan-council.md` on rounds 2–3 if council-arch is stateless across rounds).
+- The run folder paths: `requirements.md`, `plan.md`, `decisions.md`, and `plan-council.md` (from round 2 onward, so council-arch sees the prior verbatim record).
 
 For each round (up to 3):
 1. Council-arch returns findings and a verdict line (`VERDICT: APPROVED`, `VERDICT: CHANGES REQUESTED`, or `VERDICT: BLOCKED (...)`).
 2. If `VERDICT: BLOCKED (...)`, stop and escalate the tool/environment failure to the human.
 3. For each finding, accept it with a change to `plan.md`, or counter it with concrete evidence.
-4. Append a concise summary of the round (findings raised, accepted plan changes, countered findings with rationale, and rejected alternatives) to `plan-council.md` in the run folder. This preserves design rationale on disk if implementation runs in a later session.
-5. Send the reply and updated `plan.md` back to council-arch for the next round.
+4. Append council-arch's **verbatim** review output and your **verbatim** reply for the round to `plan-council.md` (append-only, never summarize or paraphrase; `council-arch` stays read-only). Inside Engineering, the workflow manager writes this file; standalone, this session appends both verbatim and passes `plan-council.md` back to council-arch on the next round so nothing can be dropped or softened.
+5. Send the reply and updated `plan.md` (plus `plan-council.md`) back to council-arch for the next round.
 6. **Stop condition:**
    - Council returns `VERDICT: APPROVED`: handle any Low findings in the approving review (accept in `plan.md` or decline with `DECLINED LOW: <n> - <why>`), with no further council round.
    - After 3 rounds without approval: present the remaining open disputes to the human to decide. **[HUMAN]**
@@ -68,6 +68,6 @@ Once approved, the run folder (`requirements.md`, `plan.md`, `decisions.md`, `pl
 When invoked on an already-approved `plan.md` with a `PLAN PROBLEM:`, `Design` finding, or scope change:
 1. Read `requirements.md`, `plan.md`, `decisions.md`, `plan-council.md` (if present), and the relevant code.
 2. Evaluate the claim with evidence (follow `<plugin root>/roles/architect.md` steps 7–8) and classify the outcome with the required first-line marker:
-   - `PLAN CHANGE:` → update `plan.md`, run council-arch, record the round in `plan-council.md`, then get human approval. **[HUMAN]**
-   - `MINOR PLAN CHANGE:` → update `plan.md`, run council-arch (which verifies the minor label; if it returns `NOT MINOR`, escalate to `PLAN CHANGE:`), record in `plan-council.md`.
+   - `PLAN CHANGE:` → update `plan.md`, run council-arch, append council-arch's verbatim review and your reply to `plan-council.md`, then get human approval. **[HUMAN]**
+   - `MINOR PLAN CHANGE:` → update `plan.md`, run council-arch (which verifies the minor label; if it returns `NOT MINOR`, escalate to `PLAN CHANGE:`), append the verbatim round to `plan-council.md`.
    - `NO PLAN CHANGE:` → explain why the plan stands with evidence.
