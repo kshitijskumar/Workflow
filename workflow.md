@@ -30,6 +30,7 @@ Role files live in `roles/`, next to this file.
 5. Every run keeps its files in one folder: `<workflow-runs-dir>/<run-slug>/`
    - `requirements.md`: the issue, notes and docs given at the start
    - `plan.md`: the architect's current plan, overwritten in place on each revision
+   - `plan-council.md`: concise summary of council review rounds, countered findings and rejected alternatives
    - `decisions.md`: the decision log
    - `pr-body.md`: the draft PR description, kept by the developer
    - `reviews/round-<n>.md`: the output of each review round
@@ -53,8 +54,18 @@ The handoff to Engineering is the filed issue.
 
 Thought-partner can also be used on its own, outside any workflow.
 
+### Plan
+Refers to the workflow of turning requirements or design notes into a council-reviewed, human-approved `plan.md`. It runs inside Engineering (steps 1–5) or on its own for spikes, RFCs, or planning ahead of implementation.
+
+The procedure is `skills/plan/SKILL.md`. Standalone, start it with `/workflow:plan`.
+
+#### Where it runs
+- In Engineering (starting from an issue): the workflow manager starts `architect` and `council-arch` directly (not behind a separate plan manager) and keeps them alive for the whole run, so later `PLAN PROBLEM:` and `Design` back-edges hit the same warm agents.
+- Standalone: the session that ran `/workflow:plan` acts as the architect and talks to the human directly, spawning `council-arch` per `host.md` (preserving cross-family model routing). It writes `plan.md`, `decisions.md`, and `plan-council.md`.
+- Handing a standalone plan to Engineering: if the run folder already has a human-approved `plan.md`, Engineering skips steps 1–5 and starts at step 7 (`developer`). On the first `PLAN PROBLEM:`, `DEVIATES FROM PLAN:`, `Design` finding, or at step 9.2, the workflow manager lazily spawns `architect` (and `council-arch` if step 6 requires it) from `requirements.md`, `plan.md`, `decisions.md`, and `plan-council.md`, and keeps them for the rest of the run.
+
 ### Engineering
-Refers to the workflow of picking an issue to getting the PR merged.
+Refers to the workflow of picking an issue (or an already-approved `plan.md` from Plan) to getting the PR merged.
 
 Model tiers (unless asked otherwise). The host's `host.md` maps each tier to a model.
 | Role | Tier | Effort |
