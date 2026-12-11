@@ -55,13 +55,13 @@ The handoff to Engineering is the filed issue.
 Thought-partner can also be used on its own, outside any workflow.
 
 ### Plan
-Refers to the workflow of turning requirements or design notes into a council-reviewed, human-approved `plan.md`. It runs inside Engineering (steps 1–5) or on its own for spikes, RFCs, or planning ahead of implementation.
+Refers to the workflow of turning requirements or design notes into a council-reviewed, human-approved `plan.md`. It runs inside Engineering (steps 1–6) or on its own for spikes, RFCs, or planning ahead of implementation.
 
-The procedure is `skills/plan/SKILL.md`. Standalone, start it with `/workflow:plan`.
+The procedure—including what `plan.md` looks like, the Architect rules, the Council reviewer brief, and post-approval change markers—lives in `skills/plan/SKILL.md`. Standalone, start it with `/workflow:plan`.
 
 #### Where it runs
-- In Engineering (starting from an issue): the workflow manager starts `architect` and `council-arch` directly (not behind a separate plan manager) and keeps them alive for the whole run, so later `PLAN PROBLEM:` and `Design` back-edges hit the same warm agents.
-- Standalone: the session that ran `/workflow:plan` acts as the architect and talks to the human directly, spawning `council-arch` per `host.md` (preserving cross-family model routing). It writes `plan.md`, `decisions.md`, and `plan-council.md`.
+- In Engineering (starting from an issue): the workflow manager starts `architect` and `council-arch` directly (not behind a separate plan manager), gives both `skills/plan/SKILL.md`, and keeps them alive for the whole run so later `PLAN PROBLEM:` and `Design` back-edges hit the same warm agents.
+- Standalone: the session that ran `/workflow:plan` follows `skills/plan/SKILL.md` directly—acting as the architect talking to the human and spawning the Council reviewer per `host.md` (preserving cross-family model routing). It writes `plan.md`, `decisions.md`, and `plan-council.md`.
 - Handing a standalone plan to Engineering: if the run folder already has a human-approved `plan.md`, Engineering skips steps 1–5 and starts at step 7 (`developer`). On the first `PLAN PROBLEM:`, `DEVIATES FROM PLAN:`, `Design` finding, or at step 9.2, the workflow manager lazily spawns `architect` (and `council-arch` if step 6 requires it) from `requirements.md`, `plan.md`, `decisions.md`, and `plan-council.md`, and keeps them for the rest of the run.
 
 ### Engineering
