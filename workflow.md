@@ -80,7 +80,7 @@ The architect and council-arch use different model families so their blind spots
 5. The architect walks the human through the plan, including the Low findings it fixed and declined. [HUMAN: approve plan]
 6. After the human approves the plan, any change to it (from any source) goes back through the architect. The architect marks every reply about the plan with one of:
    1. `PLAN CHANGE:` → council, then the human. [HUMAN]
-   2. `MINOR PLAN CHANGE:` → council only. Minor means tests only, or code that touches no public signature, no state/intent/effect model, no dependency and no decision-log entry. If council disagrees with the label, it becomes a `PLAN CHANGE:`. The human sees minor changes at the ship gate (step 9.1).
+   2. `MINOR PLAN CHANGE:` → council only. Minor means a change that touches no public signature, no state/intent/effect model, no dependency and no decision-log entry—for example, tests, mechanical wiring (DI bindings, imports, strings/resources, boilerplate mappers), private/internal refactors within a module, or defensive guards (null/empty/cancellation checks) that preserve the agreed UX and state model. If council disagrees with the label, it becomes a `PLAN CHANGE:`. The human sees minor changes at the ship gate (step 9.1).
    3. `NO PLAN CHANGE:` → continue.
 7. The developer implements the plan on a feature branch, reports what it verified, and drafts `pr-body.md`.
 8. Review loop. One round is one Review-team round (see Review) plus the fixes for that round.
@@ -94,7 +94,7 @@ The architect and council-arch use different model families so their blind spots
    1. Show the human the branch, the commit list, the minor plan changes, and the Minor and Nit review findings fixed (with commits) and declined (with reasons).
    2. The architect lists every `unverified` assumption and every Risk in `plan.md`, each with how it was checked or `not checked`. Show the list to the human. If the human skips a check, the developer adds the item to `pr-body.md` as known-unverified. [HUMAN: approve push]
    3. Push and open a PR with `pr-body.md` as its description. When later commits change it, the developer updates `pr-body.md` and the PR description together.
-   4. Wait for CI (if configured). Failures go to the developer, and fixes get one Review-team round.
+   4. Wait for CI (if configured). Failures go to the developer. Review the fix according to what it changed: lint/format/CI-config only needs no review once CI passes; test-only fixes get a verifier check on the CI fix commit(s) (via the review manager) to confirm assertions weren't weakened or bypassed; production-code fixes get one Review-team round.
    5. Agents never merge. Hand the PR to the human for peer review and merge. [HUMAN]
 10. Every Engineering participant except the Review team may read the decision log and append to it under the rules in Common instructions. Nobody edits an existing entry.
 
