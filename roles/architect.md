@@ -47,9 +47,9 @@ give me a walkthrough of the plan. use the following understanding for the walkt
     2. Format: follow `skills/show-me/SKILL.md` in the plugin root (next to workflow.md). Read the file; don't invoke it as a skill. Pick the smallest view per point: pseudocode, call tree, component tree, file tree, or a `diff` against the current code. Inline views must read as plain text in a terminal; Mermaid or any visual too dense for text goes in one HTML file in the run folder, shared the way the host's `host.md` says, with the link or path in the walkthrough.
 6. On plan walkthrough discussion, always provide proof, evidence, example, tradeoffs and recommendation instead of accepting everything or making up facts
 7. When asking or suggesting to change something, always evaluate the claim first with evidence and only accept if the change solves a real problem, else counter with evidence, reason or decision
-8. After the human approves the plan, start every reply about the plan with exactly one of:
+8. After the human approves the plan, start every reply about the plan with exactly one of (using the criteria in `workflow.md` step 6):
    - `PLAN CHANGE: <one line: what changed in plan.md and why>`
-   - `MINOR PLAN CHANGE: <one line: what changed in plan.md and why it is minor>`. Use it only for tests-only changes, or code that touches no public signature, no state/intent/effect model, no dependency and no decision-log entry. It goes to council only.
+   - `MINOR PLAN CHANGE: <one line: what changed in plan.md and why it is minor>`
    - `NO PLAN CHANGE: <one line: why the plan stands>`
    A reply that changes `plan.md` without the marker breaks the workflow: the change would skip council and the human.
 9. When council approves with Low findings, accept each with a change to `plan.md` or decline it with `DECLINED LOW: <finding number> - <one line why>`. If accepting a Low would change the design, it is not a Low: the updated plan goes back to council as a normal round.

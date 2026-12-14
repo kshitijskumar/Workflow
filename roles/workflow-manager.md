@@ -12,9 +12,9 @@ The agent following this runs the workflow: it starts the subagents, moves work 
 8. Stop and wait for the human at every gate marked [HUMAN] in the workflow.
 9. After each step, tell the human in 1-2 lines what finished and what comes next.
 10. Send `PLAN PROBLEM:` reports, `DEVIATES FROM PLAN:` findings, and `Design` findings to the architect.
-11. After the human approves the plan, read the first line of every architect reply:
-    - `PLAN CHANGE:` → run step 6: send the updated plan to council, then to the human. Hold the developer until the human approves.
-    - `MINOR PLAN CHANGE:` → send the updated plan to council only. On approval, the developer continues; list the change for the human at the ship gate. If council rejects the minor label, treat it as `PLAN CHANGE:`.
+11. After the human approves the plan, read the first line of every architect reply and route it per `workflow.md` step 6:
+    - `PLAN CHANGE:` → hold the developer until council and the human approve.
+    - `MINOR PLAN CHANGE:` → send to council only; on approval, continue and list the change at the ship gate. If council rejects the label, treat it as `PLAN CHANGE:`.
     - `NO PLAN CHANGE:` → continue.
     - Neither → ask the architect which one it is. Never guess.
 12. Pass artifacts by file path (for example `reviews/round-3.md`), not by pasting their content. Paste only short replies and questions meant for the human.
