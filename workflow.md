@@ -35,6 +35,7 @@ Role files live in `roles/`, next to this file.
    - `reviews/round-<n>.md`: the output of each review round
    - `reviews/round-<n>-response.md`: the developer's disposition of each finding in that round
    - `reviews/ledger.md`: every review finding and its current status, kept by the review manager
+   - `blackbox.md`: optional post-run audit written by Blackbox after session close or PR merge
 
    Agents read these files directly. They are not relayed through the manager.
    An agent reads only the files its step gives it.
@@ -129,3 +130,14 @@ The procedure is `skills/review/SKILL.md`. Standalone, start it with `/workflow:
 #### Where it runs
 - In Engineering: the workflow manager starts the review manager once and resumes it each round. The review folder is the run folder. Findings go to the developer and the architect by ID, through the workflow manager.
 - Standalone: the session that ran `/workflow:review` is the review manager and talks to the human directly. The review folder is `<review-runs-dir>/<slug>/`. A later `/workflow:review` on the same target continues from its ledger. Nothing is posted to the PR unless the human asks.
+
+### Blackbox
+Refers to the optional post-run audit of a completed Engineering run (after PR merge or session close) to surface stage escapes, shared blind spots at `[HUMAN]` gates, and trust signals for making the workflow more self-sufficient over time.
+
+Start it in a fresh session with `/workflow:blackbox <run-folder> [PR#]`. It runs without a workflow manager and talks to the human directly.
+
+#### Steps
+1. Brief human check-in: ask if any approved gate turned out to be a misinterpretation later, whether external feedback or chat-only friction occurred, and whether any step felt unnecessary.
+2. Read the run folder (`requirements.md`, `plan.md`, `decisions.md`, `reviews/`), PR/CI history (if provided), and sibling `<workflow-runs-dir>/*/blackbox.md` files (if any).
+3. Audit stage escapes, classify each `[HUMAN]` gate (`CLEAN`, `CAUGHT`, `SHARED MISS`, or `POST-GATE ESCAPE`), and prefer deterministic guardrails over prompt additions.
+4. Write `<run-folder>/blackbox.md` (0-3 evidence-backed learnings, or `NO SYSTEMIC LEARNINGS`). Blackbox never edits application code or workflow files itself.

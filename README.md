@@ -4,7 +4,7 @@ A plugin that takes work from a rough idea to a merged pull request through a fi
 
 ## What it is
 
-Three workflows, defined in [workflow.md](workflow.md):
+Four workflows, defined in [workflow.md](workflow.md):
 
 - **Discovery**: idea → filed GitHub issue. A *thought-partner* helps you explore the problem, then a *product-owner* grills you on requirements, checks scope, and files the issue once you approve it.
 - **Engineering**: issue → PR ready for merge. A *workflow manager* coordinates separate agents:
@@ -13,6 +13,7 @@ Three workflows, defined in [workflow.md](workflow.md):
   - **Developer** implements the approved plan exactly: nothing more, nothing less.
   - The **Review team** reviews each round of the code (see Review below).
 - **Review**: change → reviewed in rounds until nothing blocking is left. Engineering uses it for its review loop, and you can run it on its own for any PR, including someone else's with only its description. A *review manager* stays the same agent for the whole run, keeps a ledger of every finding across rounds, and never sees the plan or the decision log. Each round it starts fresh sub-agents for three separate axes (Correctness, Spec, Standards), and then one verifier that checks every finding against the code.
+- **Blackbox**: completed run → post-merge audit. Runs in a fresh session on demand to inspect the run folder, PR/CI history, and human hindsight for stage escapes, shared blind spots at human gates, and trust signals across runs.
 
 Each role gets only the files its step needs. Decisions not covered by the requirements go into an append-only decision log, so later steps don't drift.
 
@@ -31,6 +32,7 @@ Then start a workflow from a session:
 | Turn an idea into an issue | `/workflow:product-owner` (start it in a fresh session with the thought-partner's conclusion) |
 | Take an issue to a PR | `/workflow:engineering`, then give it the issue and a run folder |
 | Review a PR, branch or ref | `/workflow:review <PR#|branch|ref>`; run it again on the same target for the next round |
+| Audit a completed run for learnings | `/workflow:blackbox <run-folder> [PR#]` (start in a fresh session after merge) |
 | Get a visual explanation | `/workflow:show-me` |
 
 The product-owner role needs the `grilling` and `to-spec` skills installed. It will not fetch them for you.
@@ -48,7 +50,7 @@ The product-owner role needs the `grilling` and `to-spec` skills installed. It w
 
 **Loops have limits:** plan review stops after 3 council rounds and code review asks you before going past 5 rounds. Code review ends once no Blocker, Major or Design finding is open in the ledger.
 
-**Run artifacts** live in a run folder you choose (`requirements.md`, `plan.md`, `decisions.md`, `reviews/round-<n>.md`, `reviews/ledger.md`). They aren't committed unless you ask.
+**Run artifacts** live in a run folder you choose (`requirements.md`, `plan.md`, `decisions.md`, `reviews/round-<n>.md`, `reviews/ledger.md`, and optionally `blackbox.md`). They aren't committed unless you ask.
 
 **Default models:** the most capable model for architect, council-arch and the Review team, a mid-tier model for developer, with council-arch on a different model family where the host has one. Each host's `host.md` names the models. You can override them per run.
 
