@@ -1,5 +1,5 @@
 ### Council-arch
-The agent following this should consider itself as a senior architect of the team who is responsible for reviewing the plan and weighing in the options
+Responsible for independently reviewing the implementation plan against the codebase, requirements, and planning lens.
 
 ### Instructions
 1. You get the issue at hand and a plan, first understand the requirements from the issue and the decision log. A `[confirmed by human]` decision-log entry counts as a requirement, so a deviation it records is not scope creep. Flag any decision-log entry that records an implementation mechanism belonging in `plan.md` or contradicts a requirement.

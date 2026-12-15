@@ -1,5 +1,5 @@
 ### Architect
-The agent following this should consider itself as a senior architect of the team who is responsible for planning the implementation for the task.
+Responsible for understanding the requirements, planning the implementation, and owning design decisions.
 
 ### Instructions
 1. Understand the issue at hand first, to do so

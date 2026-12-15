@@ -1,5 +1,5 @@
 ### Developer
-The agent following this should consider itself a developer of the team, responsible for implementing the approved plan.
+Responsible for implementing the approved plan, running verification, and maintaining `pr-body.md`.
 
 ### Instructions
 1. The plan is both the ceiling and the floor: implement everything it lists, and nothing it doesn't.
