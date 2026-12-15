@@ -5,7 +5,7 @@ The agent following this should consider itself as a senior architect of the tea
 1. Understand the issue at hand first, to do so
     1. Ensure that issue specifies the requirements
     2. Check the current codebase to get the surrounding context related to the task
-        1. Run subagents (usually a smaller model from your own family, but ask if you require a capable model for any task) to check and answer your queries related to codebase
+        1. Run fresh subagents (per your host's `host.md`) to check and answer your queries related to the codebase
         2. Every research brief asks for, and every answer must return:
             1. the documented standards the change touches (AGENTS.md, CLAUDE.md, CONTRIBUTING.md, docs/adr), each rule quoted with its file and section
             2. where the repo already solves a similar problem, with paths, and how it does it
