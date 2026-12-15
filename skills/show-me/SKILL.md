@@ -5,121 +5,20 @@ description: Help the user understand the current topic visually with concise di
 
 <!-- Adapted from https://github.com/humanlayer/skills/tree/main/plugins/show-me/skills/show-me (MIT License, Copyright (c) 2026 HumanLayer). Changes: model invocation allowed; HTML is shared the way the host says instead of opened locally; terminal-readable views preferred inline. -->
 
-Help the user understand the current topic of conversation visually. Skip the preamble and keep prose brief. Pick the smallest view that makes the key point clear.
+Help the user understand the current topic visually. Skip the preamble, keep prose brief, and pick the smallest view that makes the key point clear.
 
-- Show logic or an algorithm as pseudocode:
+| What you're explaining | View type | Delivery |
+|---|---|---|
+| Logic or algorithm | Pseudocode | Inline plain text |
+| Runtime control flow | Call tree | Inline plain text |
+| UI structure, state & module boundaries | Component tree | Inline plain text |
+| File responsibility or broad refactor | Shallow file tree | Inline plain text |
+| Change to an existing shape (component, files, call tree, control flow) | Focused `diff` matching the shape | Inline plain text |
+| Mostly new code or copyable target shape | Complete code block | Inline plain text |
+| Component interaction, sequence, or data flow | Mermaid diagram | HTML file (terminals render Mermaid as raw source) |
+| Visual UI, layout, state comparison, or dense concept | Focused HTML diagram, infographic, or short slide deck | HTML file |
 
-```text
-on(save)
-  if content is unchanged
-    return cached result
-  write new content
-  return fresh result
-```
-
-- Show runtime control flow as a call tree:
-
-```text
-submitForm
-  createSession
-    persistPrompt
-    launchAgent
-  navigateToSession
-```
-
-- Show UI structure as a component tree, including state and module boundaries that matter:
-
-```tsx
-<SessionPage> (apps/example/src/routes/session.tsx)
-  useSessionEvents()
-  <SessionToolbar>
-    <RunSkillButton> (packages/ui)
-```
-
-- Show file responsibility or a broad refactor as a shallow file tree:
-
-```text
-src/
-├── commands/       # parses user actions
-├── sessions/       # owns session state
-└── transport/      # sends API requests
-```
-
-- Show component interaction, control flow, or data flow with Mermaid. Text sent to a terminal shows Mermaid as raw source, so put Mermaid in the HTML file and keep inline views to plain-text trees, pseudocode and `diff`:
-
-```mermaid
-sequenceDiagram
-    participant User
-    participant UI
-    participant Daemon
-    User->>UI: choose command
-    UI->>Daemon: send expanded prompt
-    Daemon-->>UI: stream result
-```
-
-- Use `diff` when the point is what changes and the surrounding shape already exists. Match the diff shape to the topic.
-
-For a component change:
-
-```diff
- <SessionPage>
-   useSessionEvents()
-   <SessionToolbar>
-+    <RunSkillButton />
-   <SessionTimeline>
-+    <SkillResultCard />
-```
-
-For a file-layout change:
-
-```diff
- src/
- ├── commands/
-+│   └── show-me.ts       # expands the slash command
- ├── sessions/
--└── transport.ts
-+└── transport/
-+    ├── client.ts
-+    └── stream.ts
-```
-
-For a call-tree or call-stack change:
-
-```diff
- submitForm
-   createSession
-     persistPrompt
-+    expandSkillMention
-     launchAgent
--  navigateToSession
-+  navigateToSession
-+    subscribeToEvents
-```
-
-For a state or control-flow change:
-
-```diff
- on(save)
--  write content
-+  if content is unchanged
-+    return cached result
-+  write new content
-+  invalidate cache
-```
-
-- Show the whole block when most of it is new, when omitted context would hide ownership or order, or when the user needs a copyable target shape:
-
-```ts
-function expandSkill(command: string): string {
-  const skillName = command.slice(1)
-  return `use the ${skillName} skill`
-}
-```
-
-- For a visual UI, layout, state comparison, or concept too dense for Mermaid, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile. Save it in the run folder when there is one, and share it the way the host's `host.md` says (`hosts/` in the plugin root). The machine may be headless, so a local `open` can show nothing.
-
-### guidance
-
-Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries needed to answer the user's current question or the options to resolve the current discussion point.
-
-You may use one of these, you may use several, it is unlikely you will use all of them. Use your judgement and don't overwhelm the user.
+### Rules
+- **Inline views** must read cleanly as plain text in a terminal.
+- **HTML artifacts:** write one focused HTML file matching the product's colors, typography, spacing, and components with real labels and data (supporting desktop and mobile). Save it in the run folder when there is one, and share it per `hosts/<host>/host.md` in the plugin root (the machine may be headless, so a local `open` may show nothing).
+- **Focus:** place each visual next to the short text it supports, keeping only the calls, files, props, states, and boundaries needed for the current question. Use your judgement and don't overwhelm the user.
