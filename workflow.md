@@ -1,7 +1,7 @@
 ## Workflow
 This file defines workflows. Each one is a set of steps, and each step is run by a role.
 When asked to use a workflow, follow its steps unless the human explicitly asks to skip one.
-The steps are a minimum: an agent may do more if that solves the problem better.
+The steps are a minimum for process: an agent may do extra checks or lookups if that solves the problem better, but never adds scope beyond what its role file allows (e.g. the developer's approved plan ceiling).
 The human may not name a step, or may name it loosely. If a step clearly fits the request, use it.
 
 ### Hosts
