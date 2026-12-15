@@ -32,7 +32,7 @@ Role files live in `roles/`, next to this file.
 
 ##### Run folder and tool failures
 5. Every run keeps its files in one folder: `<workflow-runs-dir>/<run-slug>/`
-   - `requirements.md`: the issue, notes and docs given at the start
+   - `requirements.md`: the issue, notes, docs, and links/paths to rich references (HTML mockups/artifacts, reference code to port or match, test suites/fixtures, or taste rubrics) given at the start
    - `plan.md`: the architect's current plan, overwritten in place on each revision
    - `decisions.md`: the decision log
    - `pr-body.md`: the draft PR description, kept by the developer

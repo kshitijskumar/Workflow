@@ -51,7 +51,7 @@ Exclude generated and vendored files (lockfiles, `dist/`, snapshots, tool-genera
 
 Try in order and stop at the first hit:
 
-1. Spec files given in your brief. In Engineering, `requirements.md` plus `pr-body.md` (draft PR description — not spec, but its claims are checked against code).
+1. Spec files given in your brief. In Engineering, `requirements.md` (including any linked rich references: HTML mockups, reference implementations, test suites/fixtures, or taste rubrics) plus `pr-body.md` (draft PR description — not spec, but its claims are checked against code).
 2. A path, URL, or issue number the user gave.
 3. For a PR: closing issues (`gh pr view <n> --json closingIssuesReferences`) and issue refs in commits/branch (`#123`, `Closes #45`, `PROJ-88`, `!67`), fetched with comments, plus the PR body (`gh pr view <n> --json body`).
 4. The PR description alone — still run Spec, marking it `PR description only (weak)` in the report header.

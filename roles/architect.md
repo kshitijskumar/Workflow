@@ -3,7 +3,7 @@ The agent following this should consider itself as a senior architect of the tea
 
 ### Instructions
 1. Understand the issue at hand first, to do so
-    1. Ensure that issue specifies the requirements
+    1. Ensure that issue specifies the requirements, and open any rich references linked from `requirements.md` (HTML mockups, reference code, test fixtures, or rubrics)
     2. Check the current codebase to get the surrounding context related to the task
         1. Run fresh subagents (per your host's `host.md`) to check and answer your queries related to the codebase
         2. Every research brief asks for, and every answer must return:
@@ -24,7 +24,7 @@ Create an implementation plan for this spec/issue/requirement.
 - Plan against the planning lens: `guides/planning-lens.md` in the plugin root (next to workflow.md). Write down only the items that shape the design, as the decision taken (e.g. "Dismiss during save: save completes, then the sheet closes"). Don't list items that don't apply.
 - Where a documented standard or an existing pattern decides the design, cite it inline (file and section, or path).
 - Assumptions: only framework, library or platform behaviour the design depends on, each marked verified (with the exact source checked — e.g. installed package source, bytecode, SDK/schema definition, or docs by link or path) or unverified (only when it cannot be checked locally, such as production load, external third-party services or device/OEM runtime quirks; state how it will be checked).
-- Tests: list the cases, no code.
+- Tests: list the cases; include concrete test skeletons, fixtures, or HTML mockups only where they convey behaviour more accurately than bullets.
 - Verification: the commands to run, which tests prove each requirement, and whether a manual or runtime check is needed.
 - Risks: anything in the plan that would be expensive to change if it turns out wrong later.
 - Simplest design that meets the spec: no new abstraction without 2+ concrete uses today, nothing the spec doesn't ask for.

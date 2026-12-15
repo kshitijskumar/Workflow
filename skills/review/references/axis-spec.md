@@ -1,6 +1,6 @@
 # Spec Axis Brief
 
-First list the spec's requirements as numbered, checkable items, including acceptance criteria from issue comments. Then report:
+First list the spec's requirements as numbered, checkable items, including acceptance criteria from issue comments and any linked rich references (HTML mockups, reference code to port/match, test fixtures, or taste rubrics — open and check against them directly). Then report:
 
 - **(a)** requirements missing or partial;
 - **(b)** behaviour the spec didn't ask for (scope creep);

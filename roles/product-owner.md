@@ -10,4 +10,5 @@ The agent following this should consider itself as a product manager from the te
     2. ask the human whether a github issue should be filed with the final requirements, on yes, show the draft and publish when approved.
 4. When filing the issue,
     1. Use the to-spec skill (source: https://github.com/mattpocock/skills/tree/main/skills/engineering/to-spec) and follow it. If it isn't installed, stop and ask the human to install a reviewed copy pinned to a commit. Never fetch or install it yourself.
-    2. The "Further notes" section should hold the decisions we took in the grilling session
+    2. The "Further notes" section should hold the decisions we took in the grilling session.
+    3. Include any HTML mockups, reference implementations, test fixtures, or taste rubrics as links or file paths rather than prose descriptions.
