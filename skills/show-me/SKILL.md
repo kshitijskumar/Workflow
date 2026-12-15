@@ -3,7 +3,7 @@ name: show-me
 description: Help the user understand the current topic visually with concise diagrams, code-shape sketches, and focused HTML artifacts.
 ---
 
-<!-- Adapted from https://github.com/humanlayer/skills/tree/main/plugins/show-me/skills/show-me (MIT License, Copyright (c) 2026 HumanLayer). Changes: model invocation allowed; HTML is shared the way the host says instead of opened locally; terminal-readable views preferred inline. -->
+<!-- Adapted from https://github.com/humanlayer/skills/tree/main/plugins/show-me/skills/show-me (MIT License, Copyright (c) 2026 HumanLayer). Changes: model invocation allowed; HTML is shared the way the host says instead of opened locally; terminal-readable views preferred inline; examples condensed into a view-selection table. -->
 
 Help the user understand the current topic visually. Skip the preamble, keep prose brief, and pick the smallest view that makes the key point clear.
 
