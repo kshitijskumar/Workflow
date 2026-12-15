@@ -13,25 +13,24 @@ Role files live in `roles/`, next to this file.
 #### Common instructions applicable to all
 
 ##### Decision log
-1. Each run keeps a decision log (see the run folder). An item goes in it only if all three are true:
+1. Each run keeps an append-only `decisions.md` (never edit or delete an entry; any agent may propose or challenge one). Add an entry only if all three hold:
    1. It is a requirement, behaviour, scope or contract decision (e.g. an edge-case rule agreed with the human, a deliberate scope boundary, a backwards-compatibility tradeoff) — not an implementation mechanism that belongs in `plan.md` (e.g. a specific library call, hook, lifecycle flag, retry wrapper or internal token/field mapping).
    2. It is not stated in the requirements.
    3. A later step would go off track or misunderstand something without it.
-   Any agent can propose an item. Tag each entry `[confirmed by human]` only when the human agreed to that specific decision, otherwise `[proposed]`. Approving the plan does not confirm the entries in the log. To confirm a `[proposed]` entry after the human agrees to it, append a `[confirmed by human]` entry that says `Confirms #<n>`.
-2. The log is append-only. Never edit or delete an entry. To challenge a decision, add a new entry that says `Supersedes #<n>` and gives the reason.
-3. Any agent may challenge a decision that drifts from the goal or contradicts something else. Decisions are not carved in stone.
-4. Format:
+2. Schema:
 ```
 ## <Problem name> decision log
 <3-4 line summary of the original problem>
 
-### <n>. <Step> - <role> - round <r> [confirmed by human | proposed]
+### <n>. <Step> - <role> - round <r> [<status>]
 <1-2 lines: the decision, how it was reached, and the context at the time>
-[Supersedes #<m> | Confirms #<m>]
+[<link>]
 ```
+   - `status`: `confirmed by human` (only when the human agreed to that specific decision — approving the plan does not confirm log entries) | `proposed`.
+   - `link` (optional): `Confirms #<m>` (when the human later confirms a `proposed` entry) | `Supersedes #<m>` (to challenge/replace an entry, with reason).
 
 ##### Run folder and tool failures
-5. Every run keeps its files in one folder: `<workflow-runs-dir>/<run-slug>/`
+3. Every run keeps its files in one folder: `<workflow-runs-dir>/<run-slug>/`
    - `requirements.md`: the issue, notes, docs, and links/paths to rich references (HTML mockups/artifacts, reference code to port or match, test suites/fixtures, or taste rubrics) given at the start
    - `plan.md`: the architect's current plan, overwritten in place on each revision
    - `decisions.md`: the decision log
@@ -44,8 +43,8 @@ Role files live in `roles/`, next to this file.
    Agents read these files directly. They are not relayed through the manager.
    An agent reads only the files its step gives it.
    These files are not committed unless the human asks.
-6. In workflows with a workflow manager, each role runs as its own agent and gets only what its step names (see `roles/workflow-manager.md`).
-7. **No silent tool degradation:** if a required command or tool fails (shell/sandbox error, missing git history, unreadable dependency cache), report `TOOL FAILURE: <what failed and what could not be checked>` at the top of the reply (and `VERDICT: BLOCKED (<reason>)` for verdict-emitting roles). Never silently degrade to a clean or approved verdict.
+4. In workflows with a workflow manager, each role runs as its own agent and gets only what its step names (see `roles/workflow-manager.md`).
+5. **No silent tool degradation:** if a required command or tool fails (shell/sandbox error, missing git history, unreadable dependency cache), report `TOOL FAILURE: <what failed and what could not be checked>` at the top of the reply (and `VERDICT: BLOCKED (<reason>)` for verdict-emitting roles). Never silently degrade to a clean or approved verdict.
 
 ### Discovery
 Refers to the workflow of turning an idea into an issue ready for Engineering.
