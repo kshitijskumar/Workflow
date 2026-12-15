@@ -7,7 +7,7 @@ Find defects this change introduces. Work through:
 3. **Errors**: swallowed exceptions, missing cleanup or `finally`, partial writes, and retries that aren't idempotent.
 4. **State and concurrency**: races, shared mutable state, ordering assumptions, and stale caches.
 5. **Contracts**: changed signatures, return shapes, or defaults whose callers weren't updated. Grep for callers.
-6. **Framework and dependency behaviour**: when code adds, configures, overrides, or disables a framework/library/platform piece or relies on implicit defaults, verify actual behaviour locally against installed deps/SDK (`guides/planning-lens.md` item 6) rather than memory.
+6. **Framework and dependency behaviour**: when code adds, configures, overrides, or disables a framework/library/platform piece or relies on implicit defaults, verify actual behaviour locally against installed dependencies or SDKs (installed package source, bytecode, or SDK/schema definitions) rather than memory.
 7. **Security**: injection (SQL, shell, path, template), authn/authz checks, secrets in code or logs, unsafe deserialization, and SSRF.
 8. **Resources and performance**: leaks, N+1 queries, unbounded loops or allocations, and blocking calls on hot paths.
 9. **Tests**: is each new branch or behaviour exercised? Do the tests assert outcomes, not just that the code ran? Is a deleted or weakened test justified?

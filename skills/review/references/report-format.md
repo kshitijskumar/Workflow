@@ -7,7 +7,7 @@ Write `reviews/round-<n>.md` in the review folder in this exact shape:
 <N files, +A/−D lines> · Round <n> · Spec: <source | PR description only (weak) | none> · Standards: <files | baseline only>
 
 ## Ledger since last round
-Fixed: R1-C1, R1-S3 · Reopened: R1-C2 · Declined: R1-T4 · Still open: …   (omit in round 1)
+Fixed: R1-C1, R1-S3 · Reopened: R1-C2 · Countered: R1-S2 · Declined: R1-T4 · Still open: …   (omit in round 1)
 
 ## Correctness
 ### Blocker

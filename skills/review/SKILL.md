@@ -9,7 +9,7 @@ You are the review manager. Read `roles/review-manager.md` in the plugin root (t
 
 Each axis (**Correctness**, **Spec**, **Standards**) runs in its own **fresh sub-agent** so reasoning doesn't leak across axes. Findings are then **verified** against the real code by a fresh verifier, and only survivors are reported — **side by side, never merged or reranked across axes**. If the user names a subset of axes, run only those and say which were skipped.
 
-Sub-agent briefs live in `references/` next to this file. Pass their paths to each sub-agent rather than pasting their contents.
+Sub-agent briefs live in `references/` next to this file. Pass their absolute paths to each sub-agent rather than pasting their contents.
 
 ---
 
@@ -66,13 +66,13 @@ Collect documented standards (`CODING_STANDARDS.md`, `CONTRIBUTING.md`, `CLAUDE.
 
 Issue all sub-agent calls in one message, in the foreground, each with a fresh context, one sub-agent per axis (no sharding) and **at most 10 findings per axis**. Pass the review packet plus the exact file paths below:
 
-- **Correctness:** `references/reviewer-rules.md` and `references/axis-correctness.md`.
-- **Spec** (skip if no spec): `references/reviewer-rules.md`, `references/axis-spec.md`, and the spec path(s)/contents (plus `pr-body.md` if present).
-- **Standards:** `references/reviewer-rules.md`, `references/axis-standards.md`, `references/smell-baseline.md`, the list of repo standards files, and the list of tool-enforced rules to skip.
+- **Correctness:** `references/tools-and-severity.md`, `references/reviewer-rules.md`, and `references/axis-correctness.md`.
+- **Spec** (skip if no spec): `references/tools-and-severity.md`, `references/reviewer-rules.md`, `references/axis-spec.md`, and the spec path(s)/contents (plus `pr-body.md` if present).
+- **Standards:** `references/tools-and-severity.md`, `references/reviewer-rules.md`, `references/axis-standards.md`, `references/smell-baseline.md`, the list of repo standards files, and the list of tool-enforced rules to skip.
 
 ## 5. Verify
 
-Send **all** findings (tagged with their axis) to **one fresh verifier sub-agent** with the review packet and paths to `references/reviewer-rules.md` and `references/verifier.md`. From round 2 on, also send every ledger finding marked as fixed since the last round with its fix commit.
+Send **all** findings (tagged with their axis) to **one fresh verifier sub-agent** with the review packet and absolute paths to `references/tools-and-severity.md` and `references/verifier.md`. From round 2 on, also send every ledger finding marked as fixed since the last round with its fix commit.
 
 Drop `REJECTED` findings and report the dropped count. Match survivors against the ledger (step 7): drop any finding that repeats one marked `declined` or `countered` unless the verifier shows the code still has a defect the reason didn't address. Never drop a Correctness finding solely because a decision-log entry countered it. Assign new ledger IDs to remaining findings.
 
@@ -104,5 +104,5 @@ Spec: <source> · Standards: <files | baseline only>
 
 - **IDs** are `R<round>-<C|S|T><n>` (Correctness, Spec, Standards) and never change.
 - **Status** is one of `open`, `fix claimed` (commit), `fixed` (verified), `reopened`, `declined` (reason), `countered` (decision-log entry). Verifier-rejected findings never enter the ledger.
-- **Dispositions** come from `reviews/round-<n>-response.md` (`FIXED:` → `fix claimed`, `COUNTERED:` → `countered`, `DECLINED:` → `declined`, `DEVIATES FROM PLAN:` → architect decision) in Engineering, or from new commits and author PR thread replies (`gh api repos/{owner}/{repo}/pulls/<n>/comments`) standalone.
+- **Dispositions** come from `reviews/round-<n>-response.md` (`FIXED:` → `fix claimed`, `COUNTERED:` → `countered`, `DECLINED:` → `declined`, `DEVIATES FROM PLAN:` → architect decision) in Engineering, or from new commits and author PR thread replies (`gh api repos/{owner}/{repo}/pulls/<n>/comments`) standalone (a reply that rejects a finding with a reason marks it `declined`).
 - The table is current state; history lives in the round reports, which are never overwritten.
