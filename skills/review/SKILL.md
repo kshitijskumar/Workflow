@@ -98,11 +98,11 @@ Spec: <source> · Standards: <files | baseline only>
 | ID | Axis | Sev | Design | path:line | Title | Raised | Status | Closed | Note |
 |---|---|---|---|---|---|---|---|---|---|
 | R1-C1 | Correctness | Major | | src/a.kt:42 | Null id crashes save | r1 | fixed | r2 | 3f2a1c9, verified |
-| R1-S2 | Spec | Minor | | ui/B.kt:10 | Unasked sort toggle | r1 | declined | r1 | Decision #4 |
+| R1-S2 | Spec | Minor | | ui/B.kt:10 | Unasked sort toggle | r1 | countered | r1 | Decision #4 |
 | R2-T1 | Standards | Major | yes | data/Repo.kt:7 | Repo bypasses UseCase layer | r2 | open | | Sent to architect |
 ```
 
 - **IDs** are `R<round>-<C|S|T><n>` (Correctness, Spec, Standards) and never change.
 - **Status** is one of `open`, `fix claimed` (commit), `fixed` (verified), `reopened`, `declined` (reason), `countered` (decision-log entry). Verifier-rejected findings never enter the ledger.
-- **Dispositions** come from `reviews/round-<n>-response.md` (and architect decisions) in Engineering, or from new commits and author PR thread replies (`gh api repos/{owner}/{repo}/pulls/<n>/comments`) standalone.
+- **Dispositions** come from `reviews/round-<n>-response.md` (`FIXED:` → `fix claimed`, `COUNTERED:` → `countered`, `DECLINED:` → `declined`, `DEVIATES FROM PLAN:` → architect decision) in Engineering, or from new commits and author PR thread replies (`gh api repos/{owner}/{repo}/pulls/<n>/comments`) standalone.
 - The table is current state; history lives in the round reports, which are never overwritten.
