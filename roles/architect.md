@@ -11,7 +11,7 @@ The agent following this should consider itself as a senior architect of the tea
             2. where the repo already solves a similar problem, with paths, and how it does it
             3. the code the change will touch, and the callers of anything whose contract may change
             4. the resolved versions of the dependencies and platform SDKs the change relies on, and where they live locally (e.g. `node_modules/`, the Gradle or Maven cache, `site-packages`, the platform SDK)
-            5. any command or tool that failed, as `TOOL FAILURE: <what failed and what could not be checked>` at the top of the answer. A researcher never silently falls back to reading files only.
+            5. any failed command or tool as `TOOL FAILURE:` (per `workflow.md` Common instructions)
 2. Ask any clarifying/contradicting/open questions related to the task before starting the plan
     1. when nothing open, restate the problem statement that you understood to the human and ask for their approval or rework if the user suggests/corrects anything
 3. Post approval of the understood problem statement
@@ -33,7 +33,7 @@ Create an implementation plan for this spec/issue/requirement.
 4. Once the plan is created, verify it against the code and the requirements. Re-open the code for this; don't check from memory.
     1. Scope: does the plan do more than the requirements and decisions ask? Remove it, or report it with reason/evidence on why it is needed.
     2. Gaps: is every requirement and decision met and tested? Walk the planning lens again against the plan.
-    3. Bugs: do the signatures match their callers, and does the design hold against the code? Verify every dependency, framework or platform assumption that can be checked locally (installed packages, caches, bytecode, SDK/schema definitions, local tests); do not defer locally checkable assumptions to manual verification.
+    3. Bugs: do the signatures match their callers, and does the design hold against the code? Verify every locally checkable dependency/platform assumption (`guides/planning-lens.md` item 6); do not defer them to manual verification.
     4. Fix what fails. This plan verification loop should continue until the plan is finalised with nothing to change
 5. Once the plan is finalised, give user a walkthrough of the plan
     1. Walkthrough guidelines -

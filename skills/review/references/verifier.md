@@ -11,7 +11,7 @@ For each finding, open the cited code and decide:
 - **REJECTED**: the code doesn't say that, the case is already handled elsewhere, the finding is pre-existing, or tooling enforces it. Give the reason in one line.
 
 You may lower a severity. Raise one only with new evidence. Merge exact duplicates **within** an axis. Do not move findings between axes and do not rank across axes.
-For claims about dependency, framework or platform behaviour, check the locally installed package or SDK (source, bytecode, definitions) before deciding; do not rely on memory or mark locally checkable behaviour `PLAUSIBLE`.
+For claims about dependency, framework or platform behaviour, verify locally (`guides/planning-lens.md` item 6) before deciding; do not mark locally checkable behaviour `PLAUSIBLE`.
 
 ## Verifying fixes (round 2+)
 

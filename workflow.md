@@ -30,7 +30,7 @@ Role files live in `roles/`, next to this file.
 [Supersedes #<m> | Confirms #<m>]
 ```
 
-##### Run folder
+##### Run folder and tool failures
 5. Every run keeps its files in one folder: `<workflow-runs-dir>/<run-slug>/`
    - `requirements.md`: the issue, notes and docs given at the start
    - `plan.md`: the architect's current plan, overwritten in place on each revision
@@ -44,7 +44,8 @@ Role files live in `roles/`, next to this file.
    Agents read these files directly. They are not relayed through the manager.
    An agent reads only the files its step gives it.
    These files are not committed unless the human asks.
-6. In workflows with a workflow manager, each role runs as its own agent and gets only what it needs: its role file, the run folder paths for its step, and (except the Review team) the decision log.
+6. In workflows with a workflow manager, each role runs as its own agent and gets only what its step names (see `roles/workflow-manager.md`).
+7. **No silent tool degradation:** if a required command or tool fails (shell/sandbox error, missing git history, unreadable dependency cache), report `TOOL FAILURE: <what failed and what could not be checked>` at the top of the reply (and `VERDICT: BLOCKED (<reason>)` for verdict-emitting roles). Never silently degrade to a clean or approved verdict.
 
 ### Discovery
 Refers to the workflow of turning an idea into an issue ready for Engineering.
@@ -121,7 +122,7 @@ Refers to the workflow of reviewing a change in rounds until no Blocker, Major o
 The procedure is `skills/review/SKILL.md`. Standalone, start it with `/workflow:review <PR#|branch|ref>`.
 
 #### Team
-1. Review manager: follows the procedure, keeps the ledger, and reports one verdict per round. It stays the same agent for the whole run, like the architect. It never reviews code itself and never sees the plan or the decision log.
+1. Review manager: follows the procedure, keeps the ledger, and reports one verdict per round. Kept for the whole run, like the architect; see `roles/review-manager.md` for role boundaries.
 2. Correctness, Spec and Standards reviewers, and the verifier: fresh sub-agents the review manager starts every round. The axis reviewers never see the ledger.
 
 #### Steps for one round
