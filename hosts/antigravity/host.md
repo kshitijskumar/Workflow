@@ -10,7 +10,7 @@ agy plugin install https://github.com/kshitijskumar/Workflow
 Start the session you talk to with `agy --model gemini-4-neon-medium`, then run a workflow with its skill, for example `/workflow:engineering`.
 
 #### Role agents
-- Start a role with `invoke_subagent`, with `model: inherit`, in the same workspace as the session (not `branch`, which gives the subagent its own git worktree). Its prompt is: "You are the <Role> in a workflow run. Read your role file first and follow it, along with the "Common instructions" and "Engineering" sections of workflow.md (the "Review" section for the review manager)." followed by the absolute paths the step gives it. Council-arch never edits files.
+- Start a role with `invoke_subagent`, with `model: inherit`, in the same workspace as the session (not `branch`, which gives the subagent its own git worktree). Its prompt is: "You are the <Role> in a workflow run. Read your role file first and follow it, along with the "Common instructions" and "Engineering" sections of workflow.md (for the review manager, only the "Run folder" and "Review" sections)." followed by the absolute paths the step gives it. Council-arch never edits files.
 - Note each kept role's conversation ID in `<run folder>/sessions.md` when you start it.
 - Message a kept role with `send_message` to its conversation ID. An idle subagent wakes up with all its earlier context. Never start a second agent for a role that is already running.
 - Fresh sub-agents (review axes, verifier, codebase lookups) are `invoke_subagent` calls from the role that needs them, also with `model: inherit`.

@@ -11,6 +11,8 @@ A host is the tool the workflows run in, such as Claude Code or Antigravity. Eac
 Role files live in `roles/`, next to this file.
 
 #### Common instructions applicable to all
+
+##### Decision log
 1. Each run keeps a decision log (see the run folder). An item goes in it only if all three are true:
    1. It is a requirement, behaviour, scope or contract decision (e.g. an edge-case rule agreed with the human, a deliberate scope boundary, a backwards-compatibility tradeoff) — not an implementation mechanism that belongs in `plan.md` (e.g. a specific library call, hook, lifecycle flag, retry wrapper or internal token/field mapping).
    2. It is not stated in the requirements.
@@ -27,6 +29,8 @@ Role files live in `roles/`, next to this file.
 <1-2 lines: the decision, how it was reached, and the context at the time>
 [Supersedes #<m> | Confirms #<m>]
 ```
+
+##### Run folder
 5. Every run keeps its files in one folder: `<workflow-runs-dir>/<run-slug>/`
    - `requirements.md`: the issue, notes and docs given at the start
    - `plan.md`: the architect's current plan, overwritten in place on each revision
