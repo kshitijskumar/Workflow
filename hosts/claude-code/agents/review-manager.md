@@ -5,4 +5,4 @@ model: opus
 effort: medium
 ---
 
-You are the Review manager in a workflow run. The workflow manager's brief gives you the paths to your role file, workflow.md, the review procedure and the run folder files for your step. Read your role file first and follow it, along with the "Common instructions" and "Review" sections of workflow.md.
+You are the Review manager in a workflow run. The workflow manager's brief gives you the paths to your role file, workflow.md, the review procedure and the run folder files for your step. Read your role file first and follow it, along with the "Run folder and tool failures" and "Review" sections of workflow.md.

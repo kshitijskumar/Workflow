@@ -11,7 +11,7 @@ Start a workflow with its skill, for example `/workflow:engineering`.
 #### Role agents
 - Start a role with the Agent tool and its agent type: `workflow:architect`, `workflow:council-arch`, `workflow:developer`, `workflow:review-manager`. The definitions are in `agents/` next to this file.
 - Message an agent kept for the run with `SendMessage`.
-- Fresh sub-agents (review axes, verifier, codebase lookups) are Agent tool calls without an agent type.
+- Fresh sub-agents (review axes, verifier, codebase lookups) are Agent tool calls without an agent type. Codebase lookups may use a smaller model from the same family when the task is routine.
 
 #### Models
 | Tier | Model |
