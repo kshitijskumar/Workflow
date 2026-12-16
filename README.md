@@ -32,6 +32,7 @@ Then start a workflow from a session:
 | Turn an idea into an issue | `/workflow:product-owner` (start it in a fresh session with the thought-partner's conclusion) |
 | Take an issue to a PR | `/workflow:engineering`, then give it the issue and a run folder |
 | Review a PR, branch or ref | `/workflow:review <PR#|branch|ref>`; run it again on the same target for the next round |
+| Map a PR or diff visually | `/workflow:pr-map [PR#|branch|ref]` (interactive HTML flowcharts + diff snippets) |
 | Audit a completed run for learnings | `/workflow:blackbox <run-folder> [PR#]` (start in a fresh session after merge) |
 | Get a visual explanation | `/workflow:show-me` |
 
@@ -45,7 +46,7 @@ The product-owner role needs the `grilling` and `to-spec` skills installed. It w
 2. Settle any plan disputes still open after 3 council rounds.
 3. Approve the plan after the architect walks you through it.
 4. Approve any substantive plan change made after that.
-5. Approve the push. You'll see the branch, commits, minor plan changes, and the Minor and Nit review findings that were fixed or declined.
+5. Approve the push. You'll see an interactive `pr-map.html` walkthrough (for non-trivial diffs), the branch, commits, minor plan changes, and the Minor and Nit review findings that were fixed or declined.
 6. Review and merge the PR yourself. **Agents never merge.**
 
 **Loops have limits:** plan review stops after 3 council rounds and code review asks you before going past 5 rounds. Code review ends once no Blocker, Major or Design finding is open in the ledger.
