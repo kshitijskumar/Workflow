@@ -43,7 +43,7 @@ Group production changes into **2–5 behavioral slices** (e.g., entry/UI → st
 
 ## 3. Build the self-contained HTML walkthrough
 
-Write a single self-contained HTML file (no external CDN dependencies — inline SVG, CSS, and vanilla JS so it renders offline and on headless machines):
+Read `references/template.html` next to this file and use it as the structural, CSS, and JS skeleton (inline SVG, no external CDN dependencies, so it renders offline and on headless machines):
 - **Inside Engineering:** save to `<run-folder>/pr-map.html`.
 - **Standalone:** save to a clean path in the run/scratch/workspace-appropriate output location (never commit it unless asked).
 
@@ -81,6 +81,5 @@ When `pr-map.html` is generated, **do not duplicate the diagrams or slice summar
 
 ## 5. On-demand deep-dive
 
-When the human asks follow-up questions in chat (e.g. *"zoom into slice 2"*, *"show the full diff for node X"*, *"what happens on error in Y?"*):
-- Answer directly from the real code/diff with focused hunks and `file:line` links.
-- Inside Engineering, if a question is about *why* a design choice was made or requests a code/plan change, route it through the workflow manager to the Architect or Developer per `workflow.md`.
+- **Standalone:** Answer follow-up questions in chat (e.g. *"zoom into slice 2"*, *"show the full diff for node X"*, *"what happens on error in Y?"*) directly from the real code/diff with focused hunks and `file:line` links.
+- **Inside Engineering:** The `pr-map` subagent is one-shot. All follow-up questions from the human route through the workflow manager per `roles/workflow-manager.md`—to the **Developer** for implementation/code ("how") questions, the **Architect** for design/plan ("why" or change) questions, and the **Review manager** for review questions.
