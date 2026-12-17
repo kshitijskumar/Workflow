@@ -3,7 +3,26 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title><!-- PR/Branch Walkthrough Title --></title>
+<!--
+  pr-map template & runnable worked example (made-up "Validate coupons at checkout" PR).
+  When generating a real PR map: keep the <head> script, CSS, and bottom <script> intact,
+  and replace all example content (header, tabs, SVGs, details map, Tests & Wiring table).
+
+  Data-attribute contract between static SVG markup and the interaction script:
+  - Every clickable box: <g class="node n-add|n-mod|n-rem|n-ctx|n-cont" data-id="unique-id" tabindex="0">
+    - Numbered step nodes also carry:
+      - data-step="1".."M" (sequential, no gaps; step 1 must be single)
+      - data-kind="single" | "all" | "one-of"
+      - data-cond="short condition" (required on every node of a one-of step, same string)
+      - nested <g class="badge"> inside the node <g>, right after <rect>
+    - Continuation nodes (n-cont) carry data-goto="<view-index>" and no data-step / no details entry.
+  - Every edge (.e) and edge label (.lbl) carries data-from="<source-id>" and data-to="<target-id>".
+  - Every one-of step carries a static <g class="or" data-step="<N>"> pill between its branches.
+  - Every diagram <svg class="diagram" viewBox="0 0 W H" style="--w:Wpx" role="group" aria-label="..."> has its own prefixed <defs> (v0-a, v1-a, ...; add v{k}-g / v{k}-m / v{k}-r markers if using coloured .e.add / .e.mod / .e.dash edges).
+  - Draw order inside each SVG: edges -> nodes (+ START / OR) -> edge labels.
+-->
+<script>document.documentElement.classList.add('js');</script>
+<title>PR #42 — Validate coupons at checkout (pr-map worked example)</title>
 <style>
   :root {
     --bg: #0f1117;
@@ -25,8 +44,10 @@
     --ctx-bd: #475569;
     --ctx-tx: #cbd5e1;
     --accent: #60a5fa;
+    --or-bd: #a78bfa;
+    --or-tx: #c4b5fd;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
@@ -70,11 +91,16 @@
   .sw-rem { background: var(--rem-bg); border-color: var(--rem-bd); border-style: dashed; }
   .sw-ctx { background: var(--ctx-bg); border-color: var(--ctx-bd); }
 
-  main { max-width: 1260px; margin: 0 auto; padding: 22px 28px 48px; }
-  .view { display: none; }
-  .view.active { display: block; }
-  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
-  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  main { max-width: 1480px; margin: 0 auto; padding: 22px 24px 48px; }
+  .js .view { display: none; }
+  .js .view.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: start; }
+  @media (max-width: 1240px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  html:not(.js) .toolbar,
+  html:not(.js) .walk-controls,
+  html:not(.js) .inspector { display: none; }
+  html:not(.js) .grid-2 { grid-template-columns: 1fr; }
 
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
   .card h2 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
@@ -82,30 +108,72 @@
   .callout { border-left: 3px solid var(--mod-bd); background: var(--mod-bg); padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 13px; margin-top: 12px; }
   .callout strong { color: var(--mod-tx); }
 
+  .walk-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .walk-controls button {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 12px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  }
+  .walk-controls button.walk-btn { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+  .walk-controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .walk-controls button:focus-visible, .tab:focus-visible, .step-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .walk-label { color: var(--muted); font-size: 12.5px; margin-left: 2px; }
+  .walk-hint { color: var(--muted); font-size: 11.5px; margin-left: auto; }
+
   .flow-wrap { overflow-x: auto; padding: 6px 2px; }
-  svg.diagram { width: 100%; height: auto; display: block; }
-  .node { cursor: pointer; }
+  svg.diagram { width: 100%; height: auto; max-width: var(--w, 100%); min-width: calc(var(--w, 700px) * 0.7); display: block; }
+  .colh { fill: #64748b; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; }
+  .laneh { fill: #475569; font-size: 10.5px; font-style: italic; }
+  .lifeline { stroke: #334155; stroke-width: 1.2; stroke-dasharray: 4 4; }
+
+  .node { cursor: pointer; outline: none; }
   .node rect { transition: filter 0.15s ease, stroke-width 0.15s ease; }
-  .node:hover rect { filter: brightness(1.18); stroke-width: 2.4; }
-  .node.selected rect { stroke-width: 2.8; filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.45)); }
+  .node:hover rect { filter: brightness(1.18); stroke-width: 2.2; }
+  .node:focus-visible rect { stroke: var(--accent); stroke-width: 2.6; }
+  .node.selected rect,
+  .walk .node.on rect { stroke: var(--accent); stroke-width: 2.6; filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.5)); }
+
   .n-add rect { fill: #12281c; stroke: #22c55e; stroke-width: 1.6; }
   .n-mod rect { fill: #2b2111; stroke: #f59e0b; stroke-width: 1.6; }
   .n-rem rect { fill: #2b1417; stroke: #ef4444; stroke-width: 1.6; stroke-dasharray: 5 3; }
   .n-ctx rect { fill: #191d29; stroke: #475569; stroke-width: 1.4; }
+  .n-cont rect { fill: rgba(96, 165, 250, 0.08); stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 3; }
   .n-title { fill: #f1f5f9; font-size: 12.5px; font-weight: 600; }
   .n-sub { fill: #94a3b8; font-size: 10.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .n-tag { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
-  .t-add { fill: #86efac; }
-  .t-mod { fill: #fcd34d; }
-  .t-rem { fill: #fca5a5; }
-  .t-ctx { fill: #94a3b8; }
-  .edge { stroke: #64748b; stroke-width: 1.6; fill: none; }
-  .edge-add { stroke: #22c55e; stroke-width: 1.8; fill: none; }
-  .edge-mod { stroke: #f59e0b; stroke-width: 1.8; fill: none; }
-  .edge-dash { stroke: #60a5fa; stroke-width: 1.6; stroke-dasharray: 5 3; fill: none; }
-  .edge-label { fill: #94a3b8; font-size: 10.5px; }
 
-  .inspector { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; position: sticky; top: 74px; }
+  .e { stroke: #64748b; stroke-width: 1.6; fill: none; }
+  .e.ctx { stroke: #475569; }
+  .e.add { stroke: #22c55e; stroke-width: 1.8; }
+  .e.mod { stroke: #f59e0b; stroke-width: 1.8; }
+  .e.dash { stroke: #ef4444; stroke-dasharray: 5 3; opacity: 0.8; }
+  .ah { fill: #64748b; }
+  .ah-g { fill: #22c55e; }
+  .ah-m { fill: #f59e0b; }
+  .ah-r { fill: #ef4444; }
+  .lbl { fill: #cbd5e1; font-size: 10.5px; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+
+  .badge circle { fill: var(--accent); }
+  .badge text { fill: var(--bg); font-size: 11px; font-weight: 800; }
+  .start rect { fill: var(--accent); }
+  .start text { fill: var(--bg); font-size: 10px; font-weight: 800; }
+  .or rect { fill: var(--bg); stroke: var(--or-bd); stroke-width: 1.4; }
+  .or text { fill: var(--or-tx); font-size: 10.5px; font-weight: 800; }
+
+  .walk .node,
+  .walk .e,
+  .walk .lbl,
+  .walk .or { opacity: 0.2; transition: opacity 0.2s ease; }
+  .walk .on,
+  .walk .peek { opacity: 1 !important; }
+  .walk .e.on { stroke: var(--accent); stroke-width: 2.2; }
+  .walk .node.peek rect { stroke: #94a3b8; stroke-width: 2.2; }
+
+  .inspector {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; position: sticky; top: 74px;
+    max-height: calc(100vh - 90px); overflow-y: auto;
+  }
+  .inspector .step-head { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: var(--or-tx); }
+  .insp-card + .insp-card { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
   .inspector h3 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
   .inspector .file-ref {
     display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
@@ -113,11 +181,11 @@
     color: #cbd5e1; margin-bottom: 10px; word-break: break-all;
   }
   .inspector p { margin: 0 0 10px; font-size: 13px; color: #d5dae6; }
-  .inspector ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+  .inspector ul { margin: 0 0 8px; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
   .inspector li { margin-bottom: 5px; }
 
   .code-block {
-    margin: 12px 0 0; background: #0b0e14; border: 1px solid var(--border); border-radius: 8px;
+    margin: 10px 0 0; background: #0b0e14; border: 1px solid var(--border); border-radius: 8px;
     overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.48;
   }
   .code-block .cb-head {
@@ -137,7 +205,7 @@
   .slice-card code { font-size: 11px; color: #93c5fd; }
 
   table.compact { width: 100%; border-collapse: collapse; font-size: 13px; }
-  table.compact th, table.compact td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  table.compact th, table.compact td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
   table.compact th { color: var(--muted); font-weight: 600; font-size: 12px; }
   code.inline { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: #e2e8f0; }
 </style>
@@ -146,25 +214,26 @@
 
 <header>
   <div class="meta-row">
-    <span class="pill"><!-- PR # or branch --></span>
-    <span class="pill add"><!-- +additions --></span>
-    <span class="pill rem"><!-- -deletions --></span>
-    <span class="pill"><!-- N files (X prod · Y test) --></span>
-    <span><!-- head -> base --></span>
+    <span class="pill">PR #42 (example)</span>
+    <span class="pill add">+184</span>
+    <span class="pill rem">-22</span>
+    <span class="pill">7 files (5 prod · 2 test)</span>
+    <span>feat/coupon-validation → main</span>
   </div>
-  <h1><!-- PR Title --></h1>
-  <p class="subtitle"><!-- 1-sentence TL;DR --></p>
+  <h1>Validate coupons at checkout</h1>
+  <p class="subtitle">Replaces the legacy string-match promo check with expiry and cart-minimum validation, applying discounts or returning typed rejection reasons.</p>
 </header>
 
 <div class="toolbar">
   <div class="tabs" id="tabs">
     <button class="tab active" data-view="0">0. Overview</button>
-    <!-- One button per behavioral slice (data-view="1".."N") + final Tests & Wiring tab -->
+    <button class="tab" data-view="1">1. Coupon Checkout</button>
+    <button class="tab" data-view="2">2. Tests &amp; Wiring</button>
   </div>
   <div class="stepper">
-    <button class="step-btn" id="prevBtn">← Prev</button>
-    <span id="stepLabel">Step 1 of N</span>
-    <button class="step-btn" id="nextBtn">Next →</button>
+    <button class="step-btn" id="prevViewBtn">← Prev</button>
+    <span id="viewLabel">View 1 of 3</span>
+    <button class="step-btn" id="nextViewBtn">Next →</button>
   </div>
 </div>
 
@@ -173,56 +242,313 @@
   <div class="legend-item"><span class="swatch sw-mod"></span> Modified</div>
   <div class="legend-item"><span class="swatch sw-rem"></span> Removed / Dropped</div>
   <div class="legend-item"><span class="swatch sw-ctx"></span> Existing Context</div>
-  <div class="legend-item" style="margin-left:auto; color:#93c5fd;">Click any diagram node to inspect its file, summary &amp; diff snippet</div>
+  <div class="legend-item" style="margin-left:auto; color:#93c5fd;">Press "Walk this slice" for a step-by-step tour, or click any node to inspect</div>
 </div>
 
 <main>
-  <!-- VIEW 0: OVERVIEW (SVG + optional callout + clickable .slice-card grid + #inspector-0) -->
+  <!-- VIEW 0: OVERVIEW -->
   <section class="view active" data-view="0">
     <div class="grid-2">
       <div>
         <div class="card">
           <h2>Layer 0 — End-to-End Flow</h2>
-          <p class="lead"><!-- Short overview subtitle --></p>
+          <p class="lead">Checkout now validates coupon codes against pricing rules before deciding whether to apply the discount and record order effects.</p>
+          <div class="walk-controls">
+            <button class="walk-btn">▶ Walk this slice</button>
+            <button class="walk-prev" disabled>← Prev</button>
+            <button class="walk-next" disabled>Next →</button>
+            <span class="walk-label"></span>
+            <span class="walk-hint">← → to step · Esc to end</span>
+          </div>
           <div class="flow-wrap">
-            <svg class="diagram" viewBox="0 0 820 260">
+            <svg class="diagram" viewBox="0 0 798 250" style="--w:798px" role="group" aria-label="Overview flow of coupon checkout">
               <defs>
-                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/></marker>
-                <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>
-                <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
-                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/></marker>
+                <marker id="v0-a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="ah"/></marker>
               </defs>
-              <!-- Edges and clickable <g class="node n-add|n-mod|n-rem|n-ctx" data-info="node-id"> boxes -->
+              <text class="colh" x="24" y="28">Entry</text>
+              <text class="colh" x="304" y="28">Validate &amp; Decide</text>
+              <text class="colh" x="584" y="28">Effects</text>
+
+              <!-- Edges first -->
+              <path class="e" data-from="ov-submit" data-to="ov-validate" d="M214 99H304" marker-end="url(#v0-a)"/>
+              <path class="e ctx" data-from="ov-rules" data-to="ov-validate" d="M399 170V128" marker-end="url(#v0-a)"/>
+              <path class="e" data-from="ov-validate" data-to="ov-effects" d="M494 99H584" marker-end="url(#v0-a)"/>
+
+              <!-- Nodes (+ nested badges & START) -->
+              <g class="start"><rect x="40" y="46" width="58" height="18" rx="9"/><text x="69" y="59" text-anchor="middle">START</text></g>
+              <g class="node n-mod" data-id="ov-submit" data-step="1" data-kind="single" tabindex="0">
+                <rect x="24" y="70" width="190" height="58" rx="8"/>
+                <g class="badge"><circle cx="24" cy="70" r="11"/><text x="24" y="74" text-anchor="middle">1</text></g>
+                <text class="n-title" x="38" y="95">Checkout submit</text>
+                <text class="n-sub" x="38" y="113">CheckoutController.submit</text>
+              </g>
+              <g class="node n-add" data-id="ov-validate" data-step="2" data-kind="single" tabindex="0">
+                <rect x="304" y="70" width="190" height="58" rx="8"/>
+                <g class="badge"><circle cx="304" cy="70" r="11"/><text x="304" y="74" text-anchor="middle">2</text></g>
+                <text class="n-title" x="318" y="95">Coupon validation</text>
+                <text class="n-sub" x="318" y="113">CouponService + Cart</text>
+              </g>
+              <g class="node n-ctx" data-id="ov-rules" tabindex="0">
+                <rect x="304" y="170" width="190" height="58" rx="8"/>
+                <text class="n-title" x="318" y="195">Pricing rules</text>
+                <text class="n-sub" x="318" y="213">PricingRules.forCart</text>
+              </g>
+              <g class="node n-mod" data-id="ov-effects" data-step="3" data-kind="single" tabindex="0">
+                <rect x="584" y="70" width="190" height="58" rx="8"/>
+                <g class="badge"><circle cx="584" cy="70" r="11"/><text x="584" y="74" text-anchor="middle">3</text></g>
+                <text class="n-title" x="598" y="95">Persist &amp; track</text>
+                <text class="n-sub" x="598" y="113">OrderRepo + Analytics</text>
+              </g>
+
+              <!-- Labels last -->
+              <text class="lbl" data-from="ov-submit" data-to="ov-validate" text-anchor="middle" x="259" y="92">code + cart</text>
+              <text class="lbl" data-from="ov-rules" data-to="ov-validate" text-anchor="start" x="407" y="153">limits</text>
+              <text class="lbl" data-from="ov-validate" data-to="ov-effects" text-anchor="middle" x="539" y="92">valid only</text>
             </svg>
           </div>
-          <!-- Optional .callout for notable side effects or Plan vs. Diff delta -->
+          <div class="callout">
+            <strong>Behavior change:</strong> Invalid codes no longer throw from <code>PromoCodeGuard</code>; checkout returns a typed <code>CheckoutResult.Rejected</code> and skips saving the order.
+          </div>
         </div>
         <div class="card">
           <h2>Behavioral Slices</h2>
           <div class="slice-list">
-            <!-- <div class="slice-card" onclick="goToView(1)">...</div> -->
+            <div class="slice-card" onclick="goToView(1)">
+              <div class="sc-head"><span>1. Coupon Checkout</span><span class="pill add">5 prod files</span></div>
+              <p>Entry, coupon lookup/expiry/minimum checks, apply-or-reject branching, and order + analytics effects.</p>
+              <code>CheckoutController → CouponService → OrderRepo</code>
+            </div>
+            <div class="slice-card" onclick="goToView(2)">
+              <div class="sc-head"><span>2. Tests &amp; Wiring</span><span class="pill">2 test files</span></div>
+              <p>Unit tests for validation edge cases and DI wiring replacing PromoCodeGuard.</p>
+              <code>CouponServiceTest · CheckoutFlowTest</code>
+            </div>
           </div>
         </div>
       </div>
-      <aside class="inspector" id="inspector-0">
+      <aside class="inspector" aria-live="polite">
         <h3>Node Inspector</h3>
-        <div class="file-ref">Click any node in the diagram</div>
+        <div class="file-ref">Click any node or press "Walk this slice"</div>
         <p>Select a node to inspect its file location, summary, and key diff snippet.</p>
       </aside>
     </div>
   </section>
 
-  <!-- VIEWS 1..N: One <section class="view" data-view="k"> per behavioral slice with #inspector-k -->
-  <!-- FINAL VIEW: Tests & Wiring compact table -->
+  <!-- VIEW 1: BEHAVIORAL SLICE (WORKED EXAMPLE) -->
+  <section class="view" data-view="1">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h2>1. Coupon Checkout</h2>
+          <p class="lead">Demonstrates phase columns, a reserved lane row for a long edge, a <code>one-of</code> choice (step 3), an <code>all</code> step (step 4), and unnumbered context/removed nodes.</p>
+          <div class="walk-controls">
+            <button class="walk-btn">▶ Walk this slice</button>
+            <button class="walk-prev" disabled>← Prev</button>
+            <button class="walk-next" disabled>Next →</button>
+            <span class="walk-label"></span>
+            <span class="walk-hint">← → to step · Esc to end</span>
+          </div>
+          <div class="flow-wrap">
+            <svg class="diagram" viewBox="0 0 1078 352" style="--w:1078px" role="group" aria-label="Coupon checkout behavioral slice">
+              <defs>
+                <marker id="v1-a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" class="ah"/></marker>
+              </defs>
+              <text class="colh" x="24" y="78">Entry</text>
+              <text class="colh" x="304" y="78">Validate</text>
+              <text class="colh" x="584" y="78">Decide</text>
+              <text class="colh" x="864" y="78">Effects</text>
+              <text class="laneh" x="131" y="120">lane row: reserved for long edges</text>
+
+              <!-- Edges first -->
+              <path class="e" data-from="s1-submit" data-to="s1-validate" d="M214 199H304" marker-end="url(#v1-a)"/>
+              <path class="e ctx" data-from="s1-rules" data-to="s1-validate" d="M399 270V228" marker-end="url(#v1-a)"/>
+              <path class="e" data-from="s1-validate" data-to="s1-apply" d="M494 199H584" marker-end="url(#v1-a)"/>
+              <path class="e" data-from="s1-validate" data-to="s1-reject" d="M494 199H539V299H584" marker-end="url(#v1-a)"/>
+              <path class="e" data-from="s1-apply" data-to="s1-save" d="M774 199H864" marker-end="url(#v1-a)"/>
+              <path class="e" data-from="s1-apply" data-to="s1-track" d="M774 199H819V299H864" marker-end="url(#v1-a)"/>
+              <path class="e" data-from="s1-submit" data-to="s1-save" d="M119 170V99H959V170" marker-end="url(#v1-a)"/>
+
+              <!-- Nodes (+ nested badges, START, OR) -->
+              <g class="start"><rect x="40" y="146" width="58" height="18" rx="9"/><text x="69" y="159" text-anchor="middle">START</text></g>
+              <g class="or" data-step="3"><rect x="663" y="239" width="32" height="20" rx="10"/><text x="679" y="253" text-anchor="middle">or</text></g>
+
+              <g class="node n-mod" data-id="s1-submit" data-step="1" data-kind="single" tabindex="0">
+                <rect x="24" y="170" width="190" height="58" rx="8"/>
+                <g class="badge"><circle cx="24" cy="170" r="11"/><text x="24" y="174" text-anchor="middle">1</text></g>
+                <text class="n-title" x="38" y="195">Submit checkout</text>
+                <text class="n-sub" x="38" y="213">CheckoutController.submit</text>
+              </g>
+              <g class="node n-rem" data-id="s1-legacy" tabindex="0">
+                <rect x="24" y="270" width="190" height="58" rx="8"/>
+                <text class="n-title" x="38" y="295">Legacy promo check</text>
+                <text class="n-sub" x="38" y="313">replaced by Validate coupon</text>
+              </g>
+              <g class="node n-add" data-id="s1-validate" data-step="2" data-kind="single" tabindex="0">
+                <rect x="304" y="170" width="190" height="58" rx="8"/>
+                <g class="badge"><circle cx="304" cy="170" r="11"/><text x="304" y="174" text-anchor="middle">2</text></g>
+                <text class="n-title" x="318" y="195">Validate coupon</text>
+                <text class="n-sub" x="318" y="213">CouponService.validate</text>
+              </g>
+              <g class="node n-ctx" data-id="s1-rules" tabindex="0">
+                <rect x="304" y="270" width="190" height="58" rx="8"/>
+                <text class="n-title" x="318" y="295">Pricing rules</text>
+                <text class="n-sub" x="318" y="313">PricingRules.forCart</text>
+              </g>
+              <g class="node n-add" data-id="s1-apply" data-step="3" data-kind="one-of" data-cond="coupon valid / invalid" tabindex="0">
+                <rect x="584" y="170" width="190" height="58" rx="8"/>
+                <g class="badge"><circle cx="584" cy="170" r="11"/><text x="584" y="174" text-anchor="middle">3</text></g>
+                <text class="n-title" x="598" y="195">Apply discount</text>
+                <text class="n-sub" x="598" y="213">Cart.applyDiscount</text>
+              </g>
+              <g class="node n-add" data-id="s1-reject" data-step="3" data-kind="one-of" data-cond="coupon valid / invalid" tabindex="0">
+                <rect x="584" y="270" width="190" height="58" rx="8"/>
+                <g class="badge"><circle cx="584" cy="270" r="11"/><text x="584" y="274" text-anchor="middle">3</text></g>
+                <text class="n-title" x="598" y="295">Reject coupon</text>
+                <text class="n-sub" x="598" y="313">CouponError.Invalid</text>
+              </g>
+              <g class="node n-mod" data-id="s1-save" data-step="4" data-kind="all" tabindex="0">
+                <rect x="864" y="170" width="190" height="58" rx="8"/>
+                <g class="badge"><circle cx="864" cy="170" r="11"/><text x="864" y="174" text-anchor="middle">4</text></g>
+                <text class="n-title" x="878" y="195">Save order</text>
+                <text class="n-sub" x="878" y="213">OrderRepository.save</text>
+              </g>
+              <g class="node n-add" data-id="s1-track" data-step="4" data-kind="all" tabindex="0">
+                <rect x="864" y="270" width="190" height="58" rx="8"/>
+                <g class="badge"><circle cx="864" cy="270" r="11"/><text x="864" y="274" text-anchor="middle">4</text></g>
+                <text class="n-title" x="878" y="295">Track coupon use</text>
+                <text class="n-sub" x="878" y="313">Analytics.couponUsed</text>
+              </g>
+
+              <!-- Labels last -->
+              <text class="lbl" data-from="s1-submit" data-to="s1-validate" text-anchor="middle" x="259" y="192">code</text>
+              <text class="lbl" data-from="s1-rules" data-to="s1-validate" text-anchor="start" x="407" y="253">limits</text>
+              <text class="lbl" data-from="s1-validate" data-to="s1-apply" text-anchor="middle" x="539" y="192">valid</text>
+              <text class="lbl" data-from="s1-validate" data-to="s1-reject" text-anchor="middle" x="561" y="292">invalid</text>
+              <text class="lbl" data-from="s1-submit" data-to="s1-save" text-anchor="middle" x="539" y="92">cart snapshot</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <aside class="inspector" aria-live="polite">
+        <h3>Node Inspector</h3>
+        <div class="file-ref">Click any node or press "Walk this slice"</div>
+        <p>Select a node to inspect its file location, summary, and key diff snippet.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FINAL VIEW: TESTS & WIRING -->
+  <section class="view" data-view="2">
+    <div class="card">
+      <h2>2. Tests &amp; Wiring</h2>
+      <p class="lead">Unit and integration coverage for coupon validation, plus DI wiring updates.</p>
+      <table class="compact">
+        <thead>
+          <tr><th>File</th><th>Kind</th><th>What it covers</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="inline">src/coupon/CouponServiceTest.kt</code></td>
+            <td>Unit test</td>
+            <td>Missing code, expired coupon, below cart minimum, and valid coupon return paths.</td>
+          </tr>
+          <tr>
+            <td><code class="inline">src/checkout/CheckoutFlowTest.kt</code></td>
+            <td>Integration test</td>
+            <td>End-to-end discount application, order snapshot persistence, analytics event, and rejected checkout without order write.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
 <script>
-// Map each node's data-info key to:
-// { title, file, body, bullets: [...], lang?: "go"|"kotlin"|..., code?: "+added\n-removed\n context" }
-const details = {};
+// Map each node's page-unique data-id to:
+// { title, file, body, bullets?: [...], lang?: "go"|"kotlin"|..., code?: "+added\n-removed\n context" }
+const details = {
+  "ov-submit": {
+    title: "Checkout submit",
+    file: "src/checkout/CheckoutController.kt:42",
+    body: "Entry point that snapshots the cart and routes the coupon code into CouponService instead of PromoCodeGuard.",
+    bullets: ["Captures CartSnapshot before any discount mutation"]
+  },
+  "ov-validate": {
+    title: "Coupon validation & decision",
+    file: "src/coupon/CouponService.kt:18",
+    body: "Validates existence, expiry, and cart minimum against PricingRules; applies discount or rejects with a typed reason.",
+    bullets: ["Never throws on invalid user input", "Clamps discounted total at Money.ZERO"]
+  },
+  "ov-rules": {
+    title: "Pricing rules",
+    file: "src/pricing/PricingRules.kt",
+    body: "Existing unchanged rules provider, now also queried for coupon minimum cart totals."
+  },
+  "ov-effects": {
+    title: "Persist & track",
+    file: "src/order/OrderRepository.kt:31",
+    body: "Persists the order with its pre-discount cart snapshot and coupon id, and emits the coupon_used analytics event."
+  },
+  "s1-submit": {
+    title: "Submit checkout",
+    file: "src/checkout/CheckoutController.kt:42",
+    body: "Entry point. Reads the coupon code from the request and passes it to validation before the order is built.",
+    bullets: ["Replaces the throwing PromoCodeGuard call", "Forwards the initial cart snapshot to OrderRepository.save"],
+    lang: "kotlin",
+    code: " fun submit(request: CheckoutRequest): CheckoutResult {\n-    promoCodeGuard.check(request.promo)\n+    val coupon = couponService.validate(request.couponCode, cart)\n     ..."
+  },
+  "s1-legacy": {
+    title: "Legacy promo check",
+    file: "src/checkout/PromoCodeGuard.kt (deleted)",
+    body: "The old string-match promo check. Its job moves into CouponService.",
+    lang: "kotlin",
+    code: "-class PromoCodeGuard { fun check(code: String?) { ... } }"
+  },
+  "s1-validate": {
+    title: "Validate coupon",
+    file: "src/coupon/CouponService.kt:18",
+    body: "Looks the code up and checks expiry and the cart minimum from PricingRules. Returns Valid or Invalid; never throws for a bad code.",
+    bullets: ["Checks NOT_FOUND, EXPIRED, and BELOW_MIN in order"],
+    lang: "kotlin",
+    code: "+fun validate(code: String?, cart: Cart): CouponResult {\n+    val coupon = repo.find(code) ?: return CouponResult.Invalid(NOT_FOUND)\n+    if (coupon.expiresAt < clock.now()) return CouponResult.Invalid(EXPIRED)\n+    if (cart.total < rules.forCart(cart).minimum) return CouponResult.Invalid(BELOW_MIN)\n+    return CouponResult.Valid(coupon)\n+}"
+  },
+  "s1-rules": {
+    title: "Pricing rules",
+    file: "src/pricing/PricingRules.kt",
+    body: "Existing. Unchanged; now also read by coupon validation."
+  },
+  "s1-apply": {
+    title: "Apply discount",
+    file: "src/cart/Cart.kt:77",
+    body: "Subtracts the coupon amount from the cart total, clamped so it never drops below zero.",
+    lang: "kotlin",
+    code: "+fun applyDiscount(coupon: Coupon): Cart =\n+    copy(total = (total - coupon.amount).coerceAtLeast(Money.ZERO))"
+  },
+  "s1-reject": {
+    title: "Reject coupon",
+    file: "src/coupon/CouponError.kt:14",
+    body: "Returns a typed rejection reason so the UI can explain why the code failed; the order is not saved.",
+    lang: "kotlin",
+    code: "+is CouponResult.Invalid -> CheckoutResult.Rejected(result.reason)"
+  },
+  "s1-save": {
+    title: "Save order",
+    file: "src/order/OrderRepository.kt:31",
+    body: "Stores the coupon id alongside the order and records the cart snapshot taken at submit so the saved total matches what the user saw.",
+    lang: "kotlin",
+    code: "-fun save(order: Order)\n+fun save(order: Order, snapshot: CartSnapshot, couponId: String?)"
+  },
+  "s1-track": {
+    title: "Track coupon use",
+    file: "src/analytics/Analytics.kt:12",
+    body: "New analytics event raised after a discount is applied.",
+    lang: "kotlin",
+    code: "+fun couponUsed(couponId: String, amount: Money) = raise(\"coupon_used\", ...)"
+  }
+};
 
 function escapeHtml(s) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function renderCode(code, lang) {
@@ -231,45 +557,175 @@ function renderCode(code, lang) {
     const cls = line.startsWith("+") ? "cl add" : line.startsWith("-") ? "cl rem" : "cl";
     return `<span class="${cls}">${escapeHtml(line)}</span>`;
   }).join("");
-  return `<div class="code-block"><div class="cb-head"><span>Key diff snippet</span><span>${lang || "code"}</span></div><pre>${lines}</pre></div>`;
+  return `<div class="code-block"><div class="cb-head"><span>Key diff snippet</span><span>${escapeHtml(lang || "code")}</span></div><pre>${lines}</pre></div>`;
 }
 
-const views = Array.from(document.querySelectorAll('.view'));
+function renderCard(id) {
+  const info = details[id];
+  if (!info) return "";
+  const bullets = (info.bullets || []).map(b => `<li>${escapeHtml(b)}</li>`).join("");
+  return `<div class="insp-card">
+    <h3>${escapeHtml(info.title)}</h3>
+    <div class="file-ref">${escapeHtml(info.file)}</div>
+    <p>${escapeHtml(info.body)}</p>
+    ${bullets ? `<ul>${bullets}</ul>` : ""}
+    ${renderCode(info.code, info.lang)}
+  </div>`;
+}
+
+const views = Array.from(document.querySelectorAll(".view"));
 const totalViews = views.length;
+const walksByView = new Map();
 let currentView = 0;
 
-function goToView(idx) {
-  currentView = Math.max(0, Math.min(totalViews - 1, idx));
-  views.forEach(v => v.classList.toggle('active', Number(v.dataset.view) === currentView));
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', Number(t.dataset.view) === currentView));
-  document.getElementById('stepLabel').textContent = `Step ${currentView + 1} of ${totalViews}`;
-  document.getElementById('prevBtn').disabled = currentView === 0;
-  document.getElementById('nextBtn').disabled = currentView === totalViews - 1;
+function stopAllWalks() {
+  walksByView.forEach(w => { if (w.isActive()) w.stop(); });
 }
 
-document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => goToView(Number(btn.dataset.view))));
-document.getElementById('prevBtn').addEventListener('click', () => goToView(currentView - 1));
-document.getElementById('nextBtn').addEventListener('click', () => goToView(currentView + 1));
+function goToView(idx) {
+  stopAllWalks();
+  currentView = Math.max(0, Math.min(totalViews - 1, idx));
+  views.forEach(v => v.classList.toggle("active", Number(v.dataset.view) === currentView));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", Number(t.dataset.view) === currentView));
+  document.getElementById("viewLabel").textContent = `View ${currentView + 1} of ${totalViews}`;
+  document.getElementById("prevViewBtn").disabled = currentView === 0;
+  document.getElementById("nextViewBtn").disabled = currentView === totalViews - 1;
+}
 
-document.querySelectorAll('.node').forEach(node => {
-  node.addEventListener('click', () => {
-    const viewEl = node.closest('.view');
-    const viewIdx = viewEl.dataset.view;
-    viewEl.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
-    node.classList.add('selected');
-    const info = details[node.dataset.info];
-    const panel = document.getElementById(`inspector-${viewIdx}`);
-    if (info && panel) {
-      const bullets = (info.bullets || []).map(b => `<li>${escapeHtml(b)}</li>`).join("");
-      panel.innerHTML = `
-        <h3>${escapeHtml(info.title)}</h3>
-        <div class="file-ref">${escapeHtml(info.file)}</div>
-        <p>${escapeHtml(info.body)}</p>
-        ${bullets ? `<ul>${bullets}</ul>` : ""}
-        ${renderCode(info.code, info.lang)}
-      `;
+document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => goToView(Number(btn.dataset.view))));
+document.getElementById("prevViewBtn").addEventListener("click", () => goToView(currentView - 1));
+document.getElementById("nextViewBtn").addEventListener("click", () => goToView(currentView + 1));
+
+views.forEach(viewEl => {
+  const svg = viewEl.querySelector("svg.diagram");
+  if (!svg) return;
+  const viewIdx = Number(viewEl.dataset.view);
+  const wrap = viewEl.querySelector(".flow-wrap");
+  const insp = viewEl.querySelector(".inspector");
+  const initialInspHtml = insp ? insp.innerHTML : "";
+  const walkBtn = viewEl.querySelector(".walk-btn");
+  const prevBtn = viewEl.querySelector(".walk-prev");
+  const nextBtn = viewEl.querySelector(".walk-next");
+  const stepLbl = viewEl.querySelector(".walk-label");
+
+  const numbered = Array.from(svg.querySelectorAll(".node[data-step]"));
+  const stepNums = [...new Set(numbered.map(n => +n.dataset.step))].sort((a, b) => a - b);
+
+  // Light sanity checks (console warnings only)
+  stepNums.forEach((s, i) => {
+    if (s !== i + 1) console.warn(`[pr-map view ${viewIdx}] step numbering gap near step ${s}`);
+    const nodes = numbered.filter(n => +n.dataset.step === s);
+    const kinds = new Set(nodes.map(n => n.dataset.kind || "single"));
+    if (kinds.size > 1) console.warn(`[pr-map view ${viewIdx}] step ${s} mixes data-kind values`);
+    if (nodes.length > 1 && kinds.has("single")) console.warn(`[pr-map view ${viewIdx}] step ${s} has multiple nodes marked single`);
+    if (kinds.has("one-of")) {
+      const conds = new Set(nodes.map(n => n.dataset.cond || ""));
+      if (conds.size > 1 || conds.has("")) console.warn(`[pr-map view ${viewIdx}] step ${s} (one-of) needs a matching data-cond on every node`);
     }
   });
+
+  const idsOf = s => numbered.filter(n => +n.dataset.step === s).map(n => n.dataset.id);
+
+  function heading(s) {
+    const nodes = numbered.filter(n => +n.dataset.step === s);
+    if (nodes.length < 2) return `Step ${s}`;
+    const kind = nodes[0].dataset.kind;
+    if (kind === "one-of") return `Step ${s}: one of these runs (${nodes[0].dataset.cond || ""})`;
+    return `Step ${s}: each of these happens`;
+  }
+
+  let at = -1;
+
+  function clearPeek() {
+    svg.querySelectorAll(".peek").forEach(el => el.classList.remove("peek"));
+  }
+
+  function paint() {
+    clearPeek();
+    const s = stepNums[at];
+    const cur = new Set(idsOf(s));
+    svg.querySelectorAll(".node").forEach(g => {
+      g.classList.remove("selected");
+      g.classList.toggle("on", cur.has(g.dataset.id));
+    });
+    svg.querySelectorAll(".or").forEach(g => g.classList.toggle("on", +g.dataset.step === s));
+    svg.querySelectorAll(".e, .lbl").forEach(el => el.classList.toggle("on", cur.has(el.dataset.to)));
+    if (stepLbl) stepLbl.textContent = `Step ${at + 1} of ${stepNums.length}`;
+    if (prevBtn) prevBtn.disabled = at === 0;
+    if (nextBtn) nextBtn.disabled = at === stepNums.length - 1;
+    if (insp) insp.innerHTML = `<div class="step-head">${escapeHtml(heading(s))}</div>` + [...cur].map(renderCard).join("");
+  }
+
+  function start() {
+    if (!stepNums.length) return;
+    at = 0;
+    wrap.classList.add("walk");
+    if (walkBtn) walkBtn.textContent = "■ End walk";
+    paint();
+  }
+
+  function stop() {
+    at = -1;
+    wrap.classList.remove("walk");
+    if (walkBtn) walkBtn.textContent = "▶ Walk this slice";
+    if (prevBtn) prevBtn.disabled = true;
+    if (nextBtn) nextBtn.disabled = true;
+    if (stepLbl) stepLbl.textContent = "";
+    svg.querySelectorAll(".on, .peek").forEach(el => el.classList.remove("on", "peek"));
+    if (insp) insp.innerHTML = initialInspHtml;
+  }
+
+  function prev() { if (at > 0) { at--; paint(); } }
+  function next() { if (at < stepNums.length - 1) { at++; paint(); } }
+
+  if (walkBtn) walkBtn.addEventListener("click", () => (at < 0 ? start() : stop()));
+  if (prevBtn) prevBtn.addEventListener("click", prev);
+  if (nextBtn) nextBtn.addEventListener("click", next);
+
+  function pick(node) {
+    if (node.dataset.goto !== undefined) {
+      goToView(Number(node.dataset.goto));
+      return;
+    }
+    if (at >= 0) {
+      if (node.dataset.step) {
+        const idx = stepNums.indexOf(+node.dataset.step);
+        if (idx >= 0) { at = idx; paint(); }
+        return;
+      }
+      clearPeek();
+      node.classList.add("peek");
+      const peekHead = node.classList.contains("n-rem") ? "Removed (not a step)" : "Context (not a step)";
+      if (insp) insp.innerHTML = `<div class="step-head">${escapeHtml(peekHead)}</div>` + renderCard(node.dataset.id);
+      return;
+    }
+    svg.querySelectorAll(".node").forEach(n => n.classList.remove("selected"));
+    node.classList.add("selected");
+    if (insp) insp.innerHTML = renderCard(node.dataset.id);
+  }
+
+  svg.addEventListener("click", e => {
+    const node = e.target.closest(".node");
+    if (node) pick(node);
+  });
+  svg.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const node = e.target.closest(".node");
+    if (node) { e.preventDefault(); pick(node); }
+  });
+
+  walksByView.set(viewIdx, { isActive: () => at >= 0, stop, prev, next });
+});
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+  const walk = walksByView.get(currentView);
+  if (!walk || !walk.isActive()) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); walk.next(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); walk.prev(); }
+  else if (e.key === "Escape") { e.preventDefault(); walk.stop(); }
 });
 
 goToView(0);
