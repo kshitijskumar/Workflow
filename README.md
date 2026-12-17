@@ -46,12 +46,12 @@ The product-owner role needs the `grilling` and `to-spec` skills installed. It w
 2. Settle any plan disputes still open after 3 council rounds.
 3. Approve the plan after the architect walks you through it.
 4. Approve any substantive plan change made after that.
-5. Approve the push. You'll see an interactive `pr-map.html` walkthrough (for non-trivial diffs), the branch, commits, minor plan changes, and the Minor and Nit review findings that were fixed or declined.
+5. Review the pre-push summary and approve the push. Before anything is pushed, you'll see an interactive `pr-map.html` walkthrough (for non-trivial diffs), the branch, commits, minor plan changes, Minor and Nit review findings fixed or declined, and any unverified assumptions/risks.
 6. Review and merge the PR yourself. **Agents never merge.**
 
 **Loops have limits:** plan review stops after 3 council rounds and code review asks you before going past 5 rounds. Code review ends once no Blocker, Major or Design finding is open in the ledger.
 
-**Run artifacts** live in a run folder you choose (`requirements.md`, `plan.md`, `decisions.md`, `reviews/round-<n>.md`, `reviews/ledger.md`, and optionally `blackbox.md`). They aren't committed unless you ask.
+**Run artifacts** live in a run folder you choose (`requirements.md`, `plan.md`, `decisions.md`, `reviews/round-<n>.md`, `reviews/ledger.md`, `pr-map.html`, and optionally `blackbox.md`). They aren't committed unless you ask.
 
 **Default models:** the most capable model for architect, council-arch and the Review team, a mid-tier model for developer, with council-arch on a different model family where the host has one. Each host's `host.md` names the models. You can override them per run.
 
