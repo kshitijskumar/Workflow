@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title><!-- PR/Branch Walkthrough Title --></title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #171a23;
+    --surface-2: #1e2230;
+    --border: #2a3042;
+    --text: #e6e9f2;
+    --muted: #939bb0;
+    --added-bg: rgba(34, 197, 94, 0.12);
+    --added-bd: #22c55e;
+    --added-tx: #86efac;
+    --mod-bg: rgba(245, 158, 11, 0.13);
+    --mod-bd: #f59e0b;
+    --mod-tx: #fcd34d;
+    --rem-bg: rgba(239, 68, 68, 0.12);
+    --rem-bd: #ef4444;
+    --rem-tx: #fca5a5;
+    --ctx-bg: rgba(148, 163, 184, 0.08);
+    --ctx-bd: #475569;
+    --ctx-tx: #cbd5e1;
+    --accent: #60a5fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header { padding: 20px 28px 16px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .pill { padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 11px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+  .pill.add { color: var(--added-tx); border-color: var(--added-bd); background: var(--added-bg); }
+  .pill.mod { color: var(--mod-tx); border-color: var(--mod-bd); background: var(--mod-bg); }
+  .pill.rem { color: var(--rem-tx); border-color: var(--rem-bd); background: var(--rem-bg); }
+  h1 { margin: 0 0 6px; font-size: 20px; font-weight: 650; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 28px; background: var(--surface); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab {
+    background: transparent; color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500;
+  }
+  .tab:hover { color: var(--text); border-color: #475569; }
+  .tab.active { background: rgba(96, 165, 250, 0.15); border-color: var(--accent); color: #fff; }
+  .stepper { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .step-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  .step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 28px; font-size: 12px;
+    color: var(--muted); border-bottom: 1px solid var(--border); background: #13161f;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid; }
+  .sw-add { background: var(--added-bg); border-color: var(--added-bd); }
+  .sw-mod { background: var(--mod-bg); border-color: var(--mod-bd); }
+  .sw-rem { background: var(--rem-bg); border-color: var(--rem-bd); border-style: dashed; }
+  .sw-ctx { background: var(--ctx-bg); border-color: var(--ctx-bd); }
+
+  main { max-width: 1260px; margin: 0 auto; padding: 22px 28px 48px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+  .card p.lead { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); }
+  .callout { border-left: 3px solid var(--mod-bd); background: var(--mod-bg); padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 13px; margin-top: 12px; }
+  .callout strong { color: var(--mod-tx); }
+
+  .flow-wrap { overflow-x: auto; padding: 6px 2px; }
+  svg.diagram { width: 100%; height: auto; display: block; }
+  .node { cursor: pointer; }
+  .node rect { transition: filter 0.15s ease, stroke-width 0.15s ease; }
+  .node:hover rect { filter: brightness(1.18); stroke-width: 2.4; }
+  .node.selected rect { stroke-width: 2.8; filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.45)); }
+  .n-add rect { fill: #12281c; stroke: #22c55e; stroke-width: 1.6; }
+  .n-mod rect { fill: #2b2111; stroke: #f59e0b; stroke-width: 1.6; }
+  .n-rem rect { fill: #2b1417; stroke: #ef4444; stroke-width: 1.6; stroke-dasharray: 5 3; }
+  .n-ctx rect { fill: #191d29; stroke: #475569; stroke-width: 1.4; }
+  .n-title { fill: #f1f5f9; font-size: 12.5px; font-weight: 600; }
+  .n-sub { fill: #94a3b8; font-size: 10.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .n-tag { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+  .t-add { fill: #86efac; }
+  .t-mod { fill: #fcd34d; }
+  .t-rem { fill: #fca5a5; }
+  .t-ctx { fill: #94a3b8; }
+  .edge { stroke: #64748b; stroke-width: 1.6; fill: none; }
+  .edge-add { stroke: #22c55e; stroke-width: 1.8; fill: none; }
+  .edge-mod { stroke: #f59e0b; stroke-width: 1.8; fill: none; }
+  .edge-dash { stroke: #60a5fa; stroke-width: 1.6; stroke-dasharray: 5 3; fill: none; }
+  .edge-label { fill: #94a3b8; font-size: 10.5px; }
+
+  .inspector { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; position: sticky; top: 74px; }
+  .inspector h3 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
+  .inspector .file-ref {
+    display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+    background: var(--surface-2); border: 1px solid var(--border); padding: 3px 7px; border-radius: 6px;
+    color: #cbd5e1; margin-bottom: 10px; word-break: break-all;
+  }
+  .inspector p { margin: 0 0 10px; font-size: 13px; color: #d5dae6; }
+  .inspector ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+  .inspector li { margin-bottom: 5px; }
+
+  .code-block {
+    margin: 12px 0 0; background: #0b0e14; border: 1px solid var(--border); border-radius: 8px;
+    overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.48;
+  }
+  .code-block .cb-head {
+    padding: 5px 10px; border-bottom: 1px solid var(--border); color: var(--muted);
+    font-size: 10.5px; background: #121621; display: flex; justify-content: space-between;
+  }
+  .code-block pre { margin: 0; padding: 8px 0; }
+  .code-block .cl { display: block; padding: 0 10px; white-space: pre; color: #cbd5e1; }
+  .code-block .cl.add { background: rgba(34, 197, 94, 0.13); color: #bbf7d0; }
+  .code-block .cl.rem { background: rgba(239, 68, 68, 0.14); color: #fecaca; }
+
+  .slice-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+  .slice-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; cursor: pointer; }
+  .slice-card:hover { border-color: var(--accent); }
+  .slice-card .sc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 13px; font-weight: 650; }
+  .slice-card p { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+  .slice-card code { font-size: 11px; color: #93c5fd; }
+
+  table.compact { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.compact th, table.compact td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  table.compact th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  code.inline { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; color: #e2e8f0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="meta-row">
+    <span class="pill"><!-- PR # or branch --></span>
+    <span class="pill add"><!-- +additions --></span>
+    <span class="pill rem"><!-- -deletions --></span>
+    <span class="pill"><!-- N files (X prod · Y test) --></span>
+    <span><!-- head -> base --></span>
+  </div>
+  <h1><!-- PR Title --></h1>
+  <p class="subtitle"><!-- 1-sentence TL;DR --></p>
+</header>
+
+<div class="toolbar">
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-view="0">0. Overview</button>
+    <!-- One button per behavioral slice (data-view="1".."N") + final Tests & Wiring tab -->
+  </div>
+  <div class="stepper">
+    <button class="step-btn" id="prevBtn">← Prev</button>
+    <span id="stepLabel">Step 1 of N</span>
+    <button class="step-btn" id="nextBtn">Next →</button>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><span class="swatch sw-add"></span> Added</div>
+  <div class="legend-item"><span class="swatch sw-mod"></span> Modified</div>
+  <div class="legend-item"><span class="swatch sw-rem"></span> Removed / Dropped</div>
+  <div class="legend-item"><span class="swatch sw-ctx"></span> Existing Context</div>
+  <div class="legend-item" style="margin-left:auto; color:#93c5fd;">Click any diagram node to inspect its file, summary &amp; diff snippet</div>
+</div>
+
+<main>
+  <!-- VIEW 0: OVERVIEW (SVG + optional callout + clickable .slice-card grid + #inspector-0) -->
+  <section class="view active" data-view="0">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h2>Layer 0 — End-to-End Flow</h2>
+          <p class="lead"><!-- Short overview subtitle --></p>
+          <div class="flow-wrap">
+            <svg class="diagram" viewBox="0 0 820 260">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/></marker>
+                <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/></marker>
+                <marker id="arr-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker>
+                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/></marker>
+              </defs>
+              <!-- Edges and clickable <g class="node n-add|n-mod|n-rem|n-ctx" data-info="node-id"> boxes -->
+            </svg>
+          </div>
+          <!-- Optional .callout for notable side effects or Plan vs. Diff delta -->
+        </div>
+        <div class="card">
+          <h2>Behavioral Slices</h2>
+          <div class="slice-list">
+            <!-- <div class="slice-card" onclick="goToView(1)">...</div> -->
+          </div>
+        </div>
+      </div>
+      <aside class="inspector" id="inspector-0">
+        <h3>Node Inspector</h3>
+        <div class="file-ref">Click any node in the diagram</div>
+        <p>Select a node to inspect its file location, summary, and key diff snippet.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIEWS 1..N: One <section class="view" data-view="k"> per behavioral slice with #inspector-k -->
+  <!-- FINAL VIEW: Tests & Wiring compact table -->
+</main>
+
+<script>
+// Map each node's data-info key to:
+// { title, file, body, bullets: [...], lang?: "go"|"kotlin"|..., code?: "+added\n-removed\n context" }
+const details = {};
+
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderCode(code, lang) {
+  if (!code) return "";
+  const lines = code.split("\n").map(line => {
+    const cls = line.startsWith("+") ? "cl add" : line.startsWith("-") ? "cl rem" : "cl";
+    return `<span class="${cls}">${escapeHtml(line)}</span>`;
+  }).join("");
+  return `<div class="code-block"><div class="cb-head"><span>Key diff snippet</span><span>${lang || "code"}</span></div><pre>${lines}</pre></div>`;
+}
+
+const views = Array.from(document.querySelectorAll('.view'));
+const totalViews = views.length;
+let currentView = 0;
+
+function goToView(idx) {
+  currentView = Math.max(0, Math.min(totalViews - 1, idx));
+  views.forEach(v => v.classList.toggle('active', Number(v.dataset.view) === currentView));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', Number(t.dataset.view) === currentView));
+  document.getElementById('stepLabel').textContent = `Step ${currentView + 1} of ${totalViews}`;
+  document.getElementById('prevBtn').disabled = currentView === 0;
+  document.getElementById('nextBtn').disabled = currentView === totalViews - 1;
+}
+
+document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => goToView(Number(btn.dataset.view))));
+document.getElementById('prevBtn').addEventListener('click', () => goToView(currentView - 1));
+document.getElementById('nextBtn').addEventListener('click', () => goToView(currentView + 1));
+
+document.querySelectorAll('.node').forEach(node => {
+  node.addEventListener('click', () => {
+    const viewEl = node.closest('.view');
+    const viewIdx = viewEl.dataset.view;
+    viewEl.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+    node.classList.add('selected');
+    const info = details[node.dataset.info];
+    const panel = document.getElementById(`inspector-${viewIdx}`);
+    if (info && panel) {
+      const bullets = (info.bullets || []).map(b => `<li>${escapeHtml(b)}</li>`).join("");
+      panel.innerHTML = `
+        <h3>${escapeHtml(info.title)}</h3>
+        <div class="file-ref">${escapeHtml(info.file)}</div>
+        <p>${escapeHtml(info.body)}</p>
+        ${bullets ? `<ul>${bullets}</ul>` : ""}
+        ${renderCode(info.code, info.lang)}
+      `;
+    }
+  });
+});
+
+goToView(0);
+</script>
+</body>
+</html>
